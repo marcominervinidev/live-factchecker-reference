@@ -31,3 +31,10 @@ Status: accepted. Quelle: Wayfinder-Ticket "Client-Plattformen und Gerätemodus 
 - Vor dem Store-Inkrement sind vier Gerätetests fällig (Spezifikation, Abschnitt 9); der iOS-Hintergrundtest entscheidet über ein natives Capture-Plugin.
 - Der Segment-Vertrag wird erst mit dem Gerätemodus öffentlich, also nach dem zweiten Inkrement; bis dahin darf er sich ohne Vertragsänderung bewegen (ergänzt ADR 0005).
 - Map: der Nebel "Gerätemodus auf dem Smartphone" trägt jetzt Definition und Zeitpunkt; neu sind "Desktop nativ mit Systemton" und "iOS-Tonabgriff"; "Datei-Upload" und "Sender-Livestream" tragen die Regel aus diesem ADR.
+
+## Nachtrag 2026-11-21: Durchstich auf dem Desktop, Entwicklung mobile first
+
+- Der erste Durchstich (Tracer Bullet) der Web-App wird auf dem **Desktop** gebaut und abgenommen: Er ist dort am schnellsten zu bedienen, zu debuggen und auf Stufe 4 zu prüfen.
+- Gestaltet und entwickelt wird die Web-App trotzdem **mobile first**: Layout, Bedienung und Komponenten entstehen zuerst für das schmale Smartphone-Format (iPhone im Safari-Tab, Android in Chrome); der Desktop ist die erweiterte Ansicht derselben Oberfläche, nicht die Ausgangsform.
+- Folge für Tickets und Abnahme: Jedes Frontend-Ticket nennt das mobile Layout als Kriterium, auch wenn der Durchstich auf dem Desktop abgenommen wird.
+- Marco hat das am 2026-11-21 entschieden („Das FE soll zwar auf dem Desktop als Durchstich gebaut werden, aber mobile first entwickelt werden“).

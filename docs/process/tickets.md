@@ -27,6 +27,10 @@ The **evidence table** per AC (`AC | Tests (Stufe · Name) | Letzter Lauf | Rich
 
 References in a ticket, its comments and the gate-1 addenda are quoted, never bare: an `AC<k>`, a decision number, an ADR or another ticket is named together with the sentence it refers to (owner decision 2026-11-03, `CLAUDE.md` "Language").
 
+## After the ticket closes: consolidation and refactoring
+
+Frozen files cannot be edited while a ticket is open, so later cases land in new files. When the ticket closes, its manifest no longer protects them: the main session opens a small PR (session type `refactor`, no behaviour change) that merges such files into the behaviour's file, removes duplicated helpers into the stage's support module and renames anything named after the process; the test designer does the edit, the critic confirms that no case was lost (same count per acceptance criterion before and after). Findings of the stock review (skill `bestandspruefung`, planned) and of the periodic architecture review become tickets of session type `refactor` with their own acceptance criteria; nothing is refactored inside a feature ticket.
+
 ## States and intake
 
 Labels `needs-triage` → `needs-info` | `refined` → `ready-for-agent` (gate 1 passed) | `ready-for-human` | `wontfix`. In progress = assignee; closed by code after merge. New requirements enter through `request.md` with `needs-triage`; the owner runs the `triage` skill; the brief feeds the refinement agent. No prioritizer: the frontier of the blocking graph decides, the owner may name a ticket, `wontfix` is the kill switch. `ready-for-human` marks a ticket whose next task carries `Hand: owner` (the owner builds it; `docs/process/lernpfad.md`) and comes off when that PR is merged.

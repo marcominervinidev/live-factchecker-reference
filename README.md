@@ -105,9 +105,10 @@ What makes the path hold:
 - **Red before green.** CI checks out the PR base, applies only the frozen tests and expects them to fail for the
   right reason (missing behaviour, not a syntax error or a missing package). Green on the base blocks the PR.
 - **One task per PR**, under about 400 production lines, opened as a draft, squash-merged.
-- **Low risk merges without the owner.** A PR rated low risk (revertible and local) that passed review, acceptance
-  and CI and touches no protected path is merged by the main session and listed for the owner afterwards
-  (`docs/process/pr-format.md`, "Auto-merge at low risk").
+- **Low and medium risk merge without the owner.** From 2026-12-01 a PR rated low or medium risk that passed review,
+  acceptance and CI and touches no protected path is merged by the main session and listed for the owner afterwards;
+  until then there is one weekly PR, which the owner merges (`docs/process/pr-format.md`, "Auto-merge at low or medium
+  risk").
 
 Details: `docs/process/rollen.md` (roles and gates), `docs/process/tickets.md` (ticket levels and template),
 `docs/process/wayfinder.md` (planning maps and the daily owner hour).
@@ -288,14 +289,16 @@ flowchart LR
   promote --> chk["automated check<br/>or CI job"]
   promote --> hook["hook"]
   promote --> rule["path-scoped rule<br/>or role file"]
-  retro["Retro per increment<br/>metrics per role"] --> tiers["model tiers,<br/>thresholds, deletions"]
+  retro["Retro every week<br/>before the weekly push"] --> tiers["model tiers,<br/>thresholds, deletions"]
   row --> retro
   retro -->|holds for any project| bp["project blueprint"]
 ```
 
 The retro reads the numbers the PRs collect (loops to green, tokens per role, share of justified reviewer findings,
-judge quota) and may change model tiers. What would hold for any project flows back into a separate blueprint
-repository from which new projects start.
+judge quota) and may change model tiers; it runs every week before the weekly push, and once per increment a stock
+review reads the whole repository first. What would hold for any project flows back into a separate blueprint
+repository from which new projects start: the weekly push carries it as one collected issue there, together with the
+sync of the public reference repository (exclusion list, a critic's check, the owner pushes).
 
 ## 7. Repository map
 

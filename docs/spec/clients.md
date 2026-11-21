@@ -13,6 +13,8 @@ Gilt mit ADR 0010. Begriffe aus `CONTEXT.md`: Client, Input, Session, Setting, D
 
 Desktop ist der Browser. Es gibt keine Home-Screen-Installation als beworbenen Weg (Abschnitt 4).
 
+Die Web-App wird mobile first gestaltet und entwickelt: zuerst das Smartphone-Format, der Desktop ist die erweiterte Ansicht. Der erste Durchstich wird auf dem Desktop gebaut und abgenommen; jedes Frontend-Ticket nennt trotzdem das mobile Layout als Kriterium (ADR 0010, Nachtrag 2026-11-21).
+
 ## 2. Tonquellen je Plattform
 
 Genau ein Input je Gespräch. Der Tonabgriff ersetzt das Mikrofon, es gibt keinen Mehrkanalbetrieb. Der Knopf "Tonabgriff wählen" im Dialog des Modus Sendung (Datenschutz-Spezifikation 1.1) zeigt je Plattform, was es gibt.

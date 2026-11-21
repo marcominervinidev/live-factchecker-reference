@@ -31,6 +31,8 @@ Elf Blöcke, 71 Zeilen (Stand 2026-10-18): Leitsatz; Quellen der Wahrheit (CONTE
 | git-pipe | PreToolUse Bash | deny | zustandsändernder git- oder gh-Befehl mit nachfolgender Pipe; `--no-verify`; `core.hooksPath` |
 | owner-stack | PreToolUse Bash | deny | `docker compose`, `docker-compose`, `docker run` ohne Projekt oder Namen, der mit `lfc-` beginnt, oder mit Marcos Projektnamen; `make up/dev/down/toolbox/stop/restart`; lesende Docker-Befehle erlaubt |
 | contracts | PreToolUse Edit, Write | ask | Pfad unter `packages/contracts/` |
+| test-integrity | PreToolUse Edit, Write, MultiEdit | deny | `.skip(`, `.only(`, `.todo(`, `.fixme(`, `xit(`, `xdescribe(`, `xtest(`, `test.fixme`, `@quarantine` oder `@wip` im neuen Text einer Test-, Feature- oder Step-Datei; außer `QUARANTINE_BY_OWNER=1` |
+| context-hint | PreToolUse jedes Werkzeug | Meldung (`systemMessage`), nie deny | Stufe des Limit-Wächters für diese Session ist `context_hint`, `context_block`, `session_soft`, `session_hard` oder `week_soft`; höchstens alle 10 Minuten je Session, außer die Stufe wechselt; ohne Zustandsdatei still |
 | limit-guard | PreToolUse Agent | deny | `level` in der Zustandsdatei des Limit-Wächters ist `session_hard` oder `week_soft` |
 | format-lint | PostToolUse Edit, Write | Meldung, Exit 2 bei ESLint-Befunden | Prettier und ESLint in der Toolbox (`LFC_TOOLBOX`), sonst übersprungen |
 | stop-tests | Stop | Exit 2 | Manifest-Datei im Diff; Unit-Tests der geänderten Workspaces rot; Fingerprint gegen Doppelläufe; übersprungen ohne `scripts/tb` |

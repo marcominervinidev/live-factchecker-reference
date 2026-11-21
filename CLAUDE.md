@@ -33,12 +33,13 @@ pnpm workspaces monorepo (`apps/*`, `services/*`, `packages/*`, `tests/*`, `eval
 - One issue per session; a new session per implementer task. Compact manually at 60 to 70 % context, after writing the open points as an issue comment.
 - Gates and roles: the owner approves cases and contracts at gate 1 (then `.claude/frozen/<issue>.json` freezes them) and reads the diff plus the judge's verdicts at gate 2 (`docs/process/rollen.md`). Tasks marked `Hand: owner` he builds himself with the coach (`docs/process/lernpfad.md`, skill `begleiten`). Whoever writes code does not write its tests, the owner included. Nobody skips, quarantines or weakens a test; a wrong test is reported. There is never a healer.
 - Background subagents are the default for read-only work and for the review chain; every briefing names scope, files, decisions, output form and the host rules above.
+- Every step only the owner may take (apply a patch, set a secret, change settings, run a command the sandbox refuses; issues the main session may create itself since the owner's „issues anlegen erlaubt“ of 2026-11-20) reaches him as a ready script or one `! <command>` line, with a dry run where one is possible, so his manual part is a single command, plus a short German guide: where to run it, the exact command, what success looks like, what to do on failure (owner decisions 2026-11-20).
 - Deterministic chains (review, acceptance, test design) run as `.claude/workflows/*.js`; no agent calls agents in free sequence.
 - Limit watcher: at level hard stop all subagents, write the state to the issue, schedule the continuation, halt; at level soft give each subagent a deadline, collect reports, write the state, plan for the weekly reset.
 
 ## Git
 
-- Never commit to `main`; the main session merges only a PR with risk "niedrig" under the conditions of `docs/process/pr-format.md` ("Auto-merge at low risk"), everything else the owner at gate 2; Conventional Commits with a known scope (`commitlint.config.mjs`), small; commits in review order (contract → red tests → logic → wiring → docs); one task per PR, no stacked PRs, squash merge (`docs/process/pr-format.md`).
+- Never commit to `main`; from 2026-12-01 the main session merges a PR with risk "niedrig" or "mittel" under the conditions of `docs/process/pr-format.md` ("Auto-merge at low or medium risk"), until then the owner merges the one weekly PR; everything else the owner at gate 2; Conventional Commits with a known scope (`commitlint.config.mjs`), small; commits in review order (contract → red tests → logic → wiring → docs); one task per PR, no stacked PRs, squash merge (`docs/process/pr-format.md`).
 - A PR opens as a draft and becomes ready only when the review chain, the acceptance run and `ci passed` plus `pr passed` are green; every commit on an open PR is pushed at once.
 - Every commit runs the pre-commit hook; never `--no-verify` or `core.hooksPath`. State-changing `git` or `gh` commands never end in a pipe; judge success by the exit code; bodies via `--body-file`.
 - Scripts that change git state run only in a throwaway clone, with `set -euo pipefail` and a directory check.
@@ -62,9 +63,9 @@ pnpm workspaces monorepo (`apps/*`, `services/*`, `packages/*`, `tests/*`, `eval
 ## Learning
 
 - First occurrence of a mistake or owner correction: one row in `docs/lessons.md` (skill `lesson`). A rule is written only on the second occurrence and only if no check catches it; prefer a check (lint, hook, CI) over prose. On the third occurrence ask why the rule did not land.
-- The retro (skill `retro`) runs after the first three merged tickets, then at the end of every increment, and may propose model tier changes in `.claude/models.json`.
+- The retro (skill `retro`) runs every week, before the weekly push (owner 2026-11-20: „dann soll die retro jede woche gemacht werden“), and may propose model tier changes in `.claude/models.json`; the stock review (skill `bestandspruefung`, planned) runs once per increment, before that week's retro.
 - Project rules live in this repo, never in the agent's personal memory.
-- What would hold for any project goes back to the blueprint `marcominervinidev/project-blueprint`: the reviewer's "Blueprint feedback" section, the retro's step 9 and the `blueprint` target in `docs/lessons.md` collect it; the owner decides; the main session opens the issue there (label `rueckfluss`). Product knowledge never leaves this repo.
+- What would hold for any project goes back to the blueprint `marcominervinidev/project-blueprint`: the reviewer's "Blueprint feedback" section, the retro's step 9 and the `blueprint` target in `docs/lessons.md` collect it; the owner decides; with each weekly push the main session prepares one collected issue there (label `rueckfluss`) and may create it itself („issues anlegen erlaubt“, 2026-11-20); procedure: #233 („Process: a retro every week before the weekly push, which also carries the back-flow to the blueprint and the sync of the public reference repository“). Product knowledge never leaves this repo.
 
 ## Language
 

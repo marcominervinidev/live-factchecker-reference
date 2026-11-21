@@ -108,9 +108,10 @@ Was den Weg trägt:
   dem richtigen Grund scheitern (fehlendes Verhalten, kein Syntaxfehler und kein fehlendes Paket). Grün auf der Basis
   blockiert den PR.
 - **Ein Task je PR**, unter etwa 400 Produktionszeilen, als Draft eröffnet, per Squash gemergt.
-- **Niedriges Risiko merged ohne den Owner.** Einen PR mit Risiko niedrig (revertibel und örtlich), der Review,
-  Abnahme und CI bestanden hat und keinen geschützten Pfad berührt, merged die Hauptsession selbst und listet ihn dem
-  Owner danach auf (`docs/process/pr-format.md`, „Auto-merge at low risk“).
+- **Niedriges und mittleres Risiko mergen ohne den Owner.** Ab 2026-12-01 merged die Hauptsession einen PR mit Risiko
+  niedrig oder mittel, der Review, Abnahme und CI bestanden hat und keinen geschützten Pfad berührt, selbst und listet
+  ihn dem Owner danach auf; bis dahin gibt es einen Wochen-PR, den der Owner merged (`docs/process/pr-format.md`,
+  „Auto-merge at low or medium risk“).
 
 Details: `docs/process/rollen.md` (Rollen und Tore), `docs/process/tickets.md` (Ticket-Ebenen und Vorlage),
 `docs/process/wayfinder.md` (Planungs-Maps und die tägliche Owner-Stunde).
@@ -298,14 +299,17 @@ flowchart LR
   promote --> chk["automatische Prüfung<br/>oder CI-Job"]
   promote --> hook["Hook"]
   promote --> rule["pfadgebundene Regel<br/>oder Rollendatei"]
-  retro["Retro je Inkrement<br/>Kennzahlen je Rolle"] --> tiers["Modellstufen,<br/>Schwellen, Löschungen"]
+  retro["Retro jede Woche<br/>vor dem Wochen-Push"] --> tiers["Modellstufen,<br/>Schwellen, Löschungen"]
   row --> retro
   retro -->|gilt für jedes Projekt| bp["Projekt-Blaupause"]
 ```
 
 Die Retro liest die Zahlen, die die PRs sammeln (Loops bis grün, Tokens je Rolle, Anteil berechtigter
-Reviewer-Befunde, Richter-Quote), und kann Modellstufen ändern. Was für jedes Projekt gelten würde, fließt in ein
-eigenes Blaupausen-Repository zurück, von dem neue Projekte starten.
+Reviewer-Befunde, Richter-Quote), und kann Modellstufen ändern; sie läuft jede Woche vor dem Wochen-Push, und einmal je
+Inkrement liest vorher eine Bestandsprüfung das ganze Repository. Was für jedes Projekt gelten würde, fließt in ein
+eigenes Blaupausen-Repository zurück, von dem neue Projekte starten: Der Wochen-Push bringt es als ein gesammeltes Issue
+dorthin, zusammen mit dem Abgleich des öffentlichen Referenz-Repositorys (Ausschlussliste, Prüfung durch einen
+Kritiker, den Push macht der Owner).
 
 ## 7. Repository-Karte
 

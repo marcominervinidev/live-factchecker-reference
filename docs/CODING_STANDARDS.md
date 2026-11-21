@@ -69,7 +69,13 @@ Heuristics, not laws – report with file:line and a suggestion (Fowler, *Refact
 - A catch names what it expects. An error that is dropped still leaves a diagnostic code: the class of the error (`errorCode` of `@lfc/service-kit`), never its text or its `code`, which can name a host, a path or protected data. A programming error never looks like an unavailable dependency.
 - Every outbound call takes a signal or a timeout that something can trigger. A fresh signal that nobody aborts is the same as none.
 - Background work (timers, loops, calls in flight) ends before the connection it uses is closed; the stop path drains or cancels it, and a test shows it.
+- A log call never decides whether a request succeeds: do the work first, log after, and never throw from inside an error handler.
+- No collection grows for the life of a session or process without a reader and a bound.
+
+## Dependencies
+
+A new dependency, runtime or dev, comes with three answers in the PR: why no existing module or the standard library does it, its licence, and its maintenance state (last release, open advisories, install scripts). The mechanical rules (frozen lockfile, denied install scripts) are in `.claude/rules/platform.md`. The implementer proposes, the owner decides; the reviewer and the security reviewer check the answers.
 
 ## Temporary exceptions
 
-A suppression, an ignore entry, a paused updater or an advisory gate is as narrow as the tool allows, carries its reason and `DUE <date>` next to it, and is removed when the date arrives or renewed by a new owner decision (`docs/process/due.md`, `tools/check_due_dates.py`).
+A suppression, an ignore entry, a paused updater or an advisory gate is as narrow as the tool allows (a line or a rule, never a whole directory), carries its reason and `DUE <date>` next to it, and is removed when the date arrives or renewed by a new owner decision (`docs/process/due.md`, `tools/check_due_dates.py`).

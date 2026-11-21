@@ -54,19 +54,28 @@ gitleaks on staged files, Prettier and ESLint on staged files, typecheck, unit t
 
 ## Gate 2: how the owner reads
 
-Once a day in the owner hour (`docs/process/wayfinder.md`, "Daily owner hour": 45 minutes review and merge from 16:00, then 15 minutes Wayfinder); by then every PR meant for the day is green and up to date with `main`. In GitHub, commit by commit in review order, with the guide's "Hier genau hinschauen" as the map; no local staging. CODEOWNERS lists the paths the guide must name under "Hier genau hinschauen" (`packages/contracts`, `.github`, `.claude`, `deploy`, `scripts/ci`, `Makefile`, hook and lint configuration); it is not a required review (checklist below). Auto-merge at low risk, owner decision 2026-11-05 (the rule "after twenty PRs the retro decides with the metrics whether low blast radius may auto-merge" is fulfilled: 23 PRs merged by then), see below.
+Once a day in the owner hour (`docs/process/wayfinder.md`, "Daily owner hour": 45 minutes review and merge from 16:00, then 15 minutes Wayfinder); by then every PR meant for the day is green and up to date with `main`. In GitHub, commit by commit in review order, with the guide's "Hier genau hinschauen" as the map; no local staging. CODEOWNERS lists the paths the guide must name under "Hier genau hinschauen" (`packages/contracts`, `.github`, `.claude`, `deploy`, `scripts/ci`, `Makefile`, hook and lint configuration); it is not a required review (checklist below). Auto-merge at low or medium risk, owner decisions 2026-11-05 and 2026-11-21 (the rule "after twenty PRs the retro decides with the metrics whether low blast radius may auto-merge" is fulfilled: 23 PRs merged by then), see below.
 
-## Auto-merge at low risk
+## Auto-merge at low or medium risk
 
-The main session merges a PR itself when all of this holds, otherwise the owner reads it at gate 2:
+From 2026-12-01, when GitHub Actions run again (#242 „… full CI and nightly on GitHub from 1.12.“), the main session merges a PR itself when all of this holds, otherwise the owner reads it at gate 2. Until then there is one PR per week, the weekly PR, and the owner merges it (owner decision 2026-11-21: „PRs mit niedrigem oder mittlerem Risiko sollen im v2-Repo automatisch gemergt werden, nachdem wir GitHub Actions wiederhaben; bis dahin gibt es pro Woche nur einen PR“).
 
-1. The guide says risk **niedrig**, derived as the template defines it ("Risiko niedrig = revertibel + örtlich"), and the reviewer did not raise it in the full review.
+1. The guide says risk **niedrig** or **mittel**, derived as the template defines it ("Risiko niedrig = revertibel + örtlich"), and the reviewer did not raise it in the full review.
 2. The review chain ended APPROVED after the fix round, the acceptance comment shows every real case "passt" and the canary caught (or the ticket has no acceptance features and the PR says so), `ci passed` and `pr passed` are green and the branch is up to date with `main`.
 3. "Deine Entscheidungen" is empty, every reviewer finding in the collapsed section is handled, and no owner unlock of a frozen file is pending.
 4. The diff touches no CODEOWNERS path (`packages/contracts`, `.github`, `.claude`, `deploy`, `scripts/ci`, `Makefile`, hook and lint configuration) and no file under `docs/adr`, `docs/spec` or `CLAUDE.md`; a Dependabot PR counts as low risk only for non-major bumps with green CI.
-5. The merge is a squash with the checked title; the PR gets a comment "Auto-merge (Risiko niedrig, Regel pr-format.md)" with the quoted guide line, and the Abendpaket lists every auto-merged PR under "Gemergt ohne dich" with link and one line of content, so the owner can read it afterwards and revert it.
+5. The merge is a squash with the checked title; the PR gets a comment "Auto-merge (Risiko niedrig/mittel, Regel pr-format.md)" with the quoted guide line, and the Abendpaket lists every auto-merged PR under "Gemergt ohne dich" with link and one line of content, so the owner can read it afterwards and revert it.
 
-The owner can take a PR out of auto-merge with the label `owner-reads`; the retro reviews the auto-merged PRs with the metrics.
+The owner can take a PR out of auto-merge with the label `owner-reads`; the retro reviews the auto-merged PRs with the metrics. Their reviewer findings carry no "berechtigt" ticks, so the retro rates them with the owner before it reads the hit rate per reviewer; until then such a PR counts as "unrated" in the hit rate (`tools/agent_balance.py` does not mark it yet).
+
+## Weekly push
+
+Branches land on the local weekly branch; the weekly branch goes to GitHub once a week, after a green full run (#211, item 9: „Wochen-Push nur nach grünem Gesamtlauf“) and the owner's yes (owner 2026-11-05). Two steps are fixed parts of every weekly push (owner 2026-11-20, „alles wie du vorgeschlagen hast“), after the weekly retro (skill `retro`):
+
+1. **Back-flow to the blueprint:** what the week collected for `marcominervinidev/project-blueprint` (CLAUDE.md, "Learning") goes there as one collected issue with label `rueckfluss`; the main session prepares its body and may create it itself (owner 2026-11-20, „issues anlegen erlaubt“).
+2. **Sync of the public reference repository `live-factchecker-reference`:** everything except the exclusion list (Golden Set, owner packages, issues, measurement reports, secrets); a critic checks the result for leaked private content; the owner pushes it after his yes.
+
+The full procedure, with the skill `wochen-push`, comes with #233 („Process: a retro every week before the weekly push, which also carries the back-flow to the blueprint and the sync of the public reference repository“).
 
 ## Agent balance
 
