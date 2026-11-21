@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Review-Leitfaden zu Pull Request #154 des privaten Projekts live-factchecker-v2.">
+<title>PR #154 · feat(detection): build Turns from final Segments, with end …</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#f4f6f7; --fg:#1d3d5c; --muted:#4d6479; --panel:#ffffff; --line:#c7cfd6; --soft:#e8edf0;
+  --ok2:#0e7876; --warn:#a8580f; --ok:#2b7a3b; --bad:#b4271f; --rec:#e3f1ef; --link:#0b5f8a;
+  --font-display:'Archivo',system-ui,sans-serif;
+  --font-body:'Atkinson Hyperlegible',system-ui,sans-serif;
+  --font-mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#12171b; --fg:#e4e8eb; --muted:#a6b1bb; --panel:#1a2026; --line:#3a444d; --soft:#232b32;
+    --ok2:#4fc3c0; --warn:#e5a35b; --ok:#72cf80; --bad:#f08a81; --rec:#16302e; --link:#7cc4ec; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#12171b; --fg:#e4e8eb; --muted:#a6b1bb; --panel:#1a2026; --line:#3a444d; --soft:#232b32;
+  --ok2:#4fc3c0; --warn:#e5a35b; --ok:#72cf80; --bad:#f08a81; --rec:#16302e; --link:#7cc4ec; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--fg);font-family:var(--font-body);font-size:16px;line-height:1.55;margin:0;overflow-wrap:break-word}
+.wrap{max-width:900px;margin:0 auto;padding:20px 16px 64px}
+a{color:var(--link)}
+a:focus-visible{outline:2px solid var(--ok2);outline-offset:2px}
+.top{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;font-family:var(--font-mono);font-size:12px;margin-bottom:18px}
+.top a{text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:4px 12px;color:var(--muted);display:inline-block}
+.top a:hover{color:var(--fg);border-color:var(--fg)}
+.top nav{display:flex;gap:8px;flex-wrap:wrap}
+.eyebrow{font-family:var(--font-mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+h1{font-family:var(--font-display);font-weight:700;font-size:clamp(24px,5vw,36px);line-height:1.15;margin:6px 0 12px;text-wrap:balance}
+h2{font-family:var(--font-display);font-weight:600;font-size:22px;margin:36px 0 10px;text-wrap:balance;border-bottom:1px solid var(--line);padding-bottom:6px}
+h3{font-family:var(--font-display);font-weight:600;font-size:18px;margin:26px 0 8px}
+h4,h5,h6{font-family:var(--font-display);font-weight:600;font-size:16px;margin:20px 0 6px}
+p{margin:0 0 12px}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}
+.tag{display:inline-block;font-family:var(--font-mono);font-size:12px;padding:2px 9px;border-radius:999px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.tag.ok{color:var(--ok);border-color:var(--ok)} .tag.bad{color:var(--bad);border-color:var(--bad)} .tag.warn{color:var(--warn);border-color:var(--warn)}
+.tag .add{color:var(--ok)} .tag .del{color:var(--bad)}
+.note{font-size:14px;color:var(--muted);background:var(--panel);border:1px dashed var(--line);border-radius:8px;padding:10px 14px;margin:14px 0 24px}
+.title-en{font-family:var(--font-mono);font-size:13px;color:var(--muted);margin:0 0 8px;overflow-wrap:anywhere}
+article{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px 16px}
+@media (min-width:640px){article{padding:24px 28px}}
+article > :first-child{margin-top:0}
+code{font-family:var(--font-mono);font-size:.86em;background:var(--soft);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.sketch{margin:12px 0 16px;overflow-x:auto;background:var(--soft);border:1px solid var(--line);border-radius:8px}
+.sketch pre{margin:0;padding:12px 14px;font-family:var(--font-mono);font-size:12.5px;line-height:1.45;white-space:pre}
+.sketch code{background:none;padding:0;font-size:inherit;overflow-wrap:normal}
+blockquote{margin:0 0 16px;padding:10px 14px;border-left:4px solid var(--ok2);background:var(--rec);border-radius:0 8px 8px 0}
+blockquote p:last-child{margin-bottom:0}
+ul,ol{padding-left:22px;margin:0 0 12px}
+li{margin:4px 0}
+li > ul, li > ol{margin:4px 0 4px}
+li.task{list-style:none;margin-left:-20px}
+li.task input{margin:0 6px 0 0;vertical-align:-1px;accent-color:var(--ok2)}
+.tbl{overflow-x:auto;margin:12px 0 16px;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+th{font-family:var(--font-display);font-weight:600;font-size:12.5px;letter-spacing:.03em;text-transform:uppercase;color:var(--muted);background:var(--soft)}
+td{min-width:7ch}
+details{border:1px solid var(--line);border-radius:8px;padding:0 14px;margin:14px 0;background:var(--bg)}
+details[open]{padding-bottom:6px}
+summary{cursor:pointer;padding:10px 0;font-family:var(--font-display);font-weight:600}
+summary b{font-weight:700}
+summary code{font-weight:400}
+hr{border:0;border-top:1px solid var(--line);margin:24px 0}
+em{color:var(--muted)}
+footer{margin-top:28px;font-size:14px;color:var(--muted)}
+.pager{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:24px;font-family:var(--font-mono);font-size:13px}
+.pager a{text-decoration:none;border:1px solid var(--line);border-radius:8px;padding:8px 12px;max-width:100%;color:var(--fg);background:var(--panel)}
+.pager a:hover{border-color:var(--fg)}
+/* index */
+.lead{font-size:17px;max-width:70ch}
+.en{font-size:15px;color:var(--muted);border-left:3px solid var(--ok2);padding:2px 0 2px 12px;margin:10px 0 18px;max-width:72ch}
+.stats{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 20px}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.filters button{font:inherit;font-family:var(--font-mono);font-size:12px;border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:999px;padding:6px 12px;cursor:pointer;min-height:32px}
+.filters button[aria-pressed="true"]{color:var(--fg);border-color:var(--fg)}
+ol.prs{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+ol.prs li{margin:0}
+ol.prs a.card{display:block;text-decoration:none;color:inherit;background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--ok2);border-radius:8px;padding:12px 14px}
+ol.prs a.card:hover,ol.prs a.card:focus-visible{border-color:var(--fg);outline:none}
+ol.prs li[data-state="CLOSED"] a.card{border-left-color:var(--bad)}
+ol.prs li[data-state="OPEN"] a.card{border-left-color:var(--warn)}
+.card .n{font-family:var(--font-mono);font-size:12px;color:var(--muted)}
+.card .t{font-family:var(--font-display);font-weight:600;font-size:16px;line-height:1.3;margin:2px 0 6px;overflow-wrap:anywhere}
+.card .meta{margin:0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="top"><a href="index.html">← Alle Pull Requests</a><nav>
+<a href="153-retry-and-flaky-list-for-stage-3-owner-stack-tar.html" title="feat(platform): retry and flaky list for stage 3, owner stack targets and the dev stage">← #153</a>
+<a href="155-plan-ticks-per-turn-skip-a-non-final-tick-while.html" title="feat(detection): plan Ticks per Turn, skip a non-final Tick while its extractor call runs">#155 →</a>
+<a href="154-build-turns-from-final-segments-with-end-reasons.md">Markdown</a></nav></div>
+<header>
+<div class="eyebrow">Pull Request #154 · live-factchecker-v2 (privat)</div>
+<h1>feat(detection): build Turns from final Segments, with end reasons and knowable end times</h1>
+<div class="meta"><span class="tag ok">Gemergt</span><span class="tag">gemergt am 5. November 2026</span><span class="tag"><span class="add">+2.056</span> / <span class="del">−4</span></span><span class="tag">13 Dateien</span><span class="tag">task/28-1</span></div>
+<p class="note">Beschreibung eines Pull Requests aus dem privaten Projekt, veröffentlicht mit Schwärzungen: Code-Auszüge, Befehle, interne Arbeitsnotizen, Golden-Set-Inhalte und Links ins private Repository sind entfernt und als <em>[…entfernt]</em> markiert. Verweise wie #27 meinen Issues und Pull Requests des privaten Repositorys.</p>
+</header>
+<article>
+<blockquote><p><strong>Merge-Gefahr:</strong> Risiko <strong>niedrig</strong> · <strong>revertibel</strong> (zweiseitig: kein Vertrag, kein Schema, keine Daten, kein nach außen sichtbares Verhalten; der Builder ist nirgends verdrahtet, laut Tor 1 vom 2026-10-29 gilt „createSessionTurns stays unwired; #29 task 3 adds the wiring into the Session route and the end-of-input signal“, <code>.claude/frozen/28.json</code> <code>ownerDecisions</code>) · Wirkradius: <strong>örtlich</strong> (ein neues Modul <code>services/detection/src/turns/</code>, dazu ein README-Absatz und ein Satz im Purpose, eine Zeile in <code>.claude/rules/pipeline.md</code> und der Ausschluss <code>!src/testing/**</code> in <code>services/detection/stryker.config.mjs</code>, der nur den nächtlichen Mutationslauf des Dienstes betrifft) · Nutzen: <strong>hoch</strong> (T4 #29 „Claim Extractor stage 1“ und T6 #32 „Topic Extractor: tag list per Session, call per Tick, Topic event“ bauen auf den Turns und den Ticks aus Task 2 auf)<br>
+<strong>Empfohlene Review-Tiefe:</strong> <code>turn-builder.ts</code> (zurückgehaltener Lauf mit Zählgrenze, Einwurf-Entscheidung) Zeile für Zeile, sonst gezielt die genannten Stellen</p></blockquote>
+<p><strong>Ticket:</strong> #28 („T3: Turn building and Tick plan“) · <strong>Task:</strong> 1 von 3 · <strong>Urteile:</strong> entfällt. #28 hat auf diesem Branch keinen Abnahmefall: <code>tests/acceptance/features/</code> enthält nur <code>25</code> und <code>27</code>, der Fall <code>tests/acceptance/features/28/turn-building.feature</code> kommt laut Manifest mit Task 3; also kein Abnahmelauf und kein Richter. Dein Beleg für T3 ist nach AC18 („The owner's evidence for T3 at gate 2 is the stage-2a run (Turns, Ticks and skip counters on the Golden Set window) quoted in the PR“) der Stufe-2a-Lauf von Task 3.</p>
+<h3>Für Marco: Review-Leitfaden</h3>
+<p><strong>Was und warum</strong> Der Erkennungsdienst bekommt einen reinen, inkrementellen Turn-Builder: Er nimmt finale Segmente in Nahtreihenfolge (<code>push</code>) und das Ende des Inputs (<code>end</code>) und meldet, welcher Turn sich öffnet, welches Segment in welchen Turn kommt und wann und warum ein Turn endet (Pause 3 s, Höchstlänge 180 s, Sprecherwechsel, Einwurf unter 2 s mit Überlappung, Ende des Inputs). Zugehörigkeit und Endgründe sind die von <code>build_turns</code> im Harness (Audiomodus); weil der Builder nicht vorausschaut, fällt jede Entscheidung erst mit dem Segment, das sie beweist, und <code>endKnownAt</code> ist das größte bis dahin gesehene <code>finalizedAt</code> (erste Annahme des Tickets: „a Turn's end is known at the harness time or at the <code>finalizedAt</code> of the Segment that proves the decision (or the end of Input), whichever is later (AC7)“). Ein Lauf des anderen Sprechers, der noch ein Einwurf sein kann, wird zurückgehalten, bis er entschieden ist, höchstens 200 Segmente lang (<code>maxHeldSegments</code>, deine Entscheidung vom 2026-11-03); so wandert nie ein Segment, und nichts wird an einen Turn gehängt, dessen Ende schon bekannt ist.</p>
+<p><em>[Code-Auszug entfernt]</em></p>
+<p><em>[Abschnitt entfernt: Code-Rundgang]</em></p>
+<p><strong>Deine Entscheidungen:</strong></p>
+<ul><li class="task"><input type="checkbox" disabled checked> <strong>1. Architektur: Wo steht die Regel „ein Ende ist erst mit dem beweisenden Segment bekannt“?</strong> Empfehlung: ja.</li><li class="task"><input type="checkbox" disabled checked> <strong>2. Architektur: Turn-Zustand je Session nur im Prozess, Wiederaufbau nach einem Neustart für Inkrement 1 bewusst offen?</strong> Empfehlung: ja, Hinweis in #29.</li></ul>
+<p><strong>Abweichungen vom Ticket:</strong></p>
+<ul><li>281 Produktionszeilen statt „About 150 production lines“ ([Code-Auszug entfernt]: <code>turn-builder.ts</code> 229, <code>types.ts</code> 46, <code>stryker.config.mjs</code> 6); die Zählgrenze brachte 30 dazu.</li><li>Zählgrenze: ein zurückgehaltener Lauf mit mehr als 200 Segmenten ist kein Einwurf, auch wenn er unter 2 s bleibt; benannte Abweichung von AC4 („… lasts under 2 s and is followed by the first Speaker again within 3 s … is an interjection“) nur bei feindlichem Input, nach deiner Entscheidung 1 vom 2026-11-03. Das Manifest hält in <code>followUp</code> fest: „Re-record ticketSha256 once the ticket text gets the sentences of the 2026-10-30 decisions (count cap as a named deviation from AC4 for hostile Input, rethrow, F1, F2, F6)“; der Tickettext ist noch nicht ergänzt.</li><li>Das Ticket nennt unter Shape ein eigenes Event („it emits Turn opened, Segment appended, interjection and Turn ended“). Das an Tor 1 eingefrorene Interface hat drei Arten (<code>turn-opened</code>, <code>segment-appended</code>, <code>turn-ended</code>); ein Einwurf ist ein Turn mit [Code-Auszug entfernt] und Endgrund <code>interjection</code>.</li><li>Zeiten: <code>endKnownAt</code> ist bei <code>pause</code>, <code>max_length</code>, Überlappung und Einwurf später als im Harness (erste Annahme des Tickets, oben zitiert); die Abschlussanalyse eines Einwurfs fällt auf die Rückkehr des ersten Sprechers (Tor 1, 2026-10-29: „15 vs harness audio mode 10: named deviation for T8/T9“). Zugehörigkeit und Endgründe sind identisch.</li><li><code>services/detection/package.json</code> bleibt unverändert, obwohl <code>taskNotes.1</code> es nennt: <code>@lfc/contracts</code> und <code>fast-check</code> sind seit #27 („T2: Segment seam and Session“) auf main.</li><li>Pfade über die Liste von Task 1 hinaus: <code>services/detection/README.md</code> (Abschnitt Turns, Satz im Purpose), <code>.claude/rules/pipeline.md</code> und <code>services/detection/stryker.config.mjs</code> (<code>!src/testing/**</code>: der eingefrorene Helfer ist Testcode, im lokalen Lauf 210 von 952 Mutanten; so schon in <code>contracts</code> und <code>service-kit</code>); dazu die Implementer-Tests <code>turn-builder.guard.test.ts</code> und <code>turn-builder.ids.test.ts</code>.</li><li>Rotläufe: Das Manifest führt die Rotläufe von <code>turn-builder.test.ts</code> und <code>turn-builder.property.test.ts</code> weiter auf der Ersatzbasis <code>48701d40</code> (task/27-1), die der zwei Nachtragsdateien mit [Code-Auszug entfernt]. Eine Probe von <code>tools/check_red_before_green.sh</code> am 2026-11-03 um 08:06 gegen das damalige <code>origin/main</code> zeigt alle vier Dateien rot aus dem richtigen Grund („red for the right reason: missing module ./turn-builder.ts“), vor dem letzten Rebase auf #135 und #141. Den Beleg im PR liefert der CI-Job „red before green“: er läuft die eingefrorenen Dateien auf main selbst; der Manifest-Eintrag zählt nur für eine Basis ohne <code>pnpm-lock</code>.</li><li>Nachgezogen am 2026-11-03: der Commit-Text von <code>bfe7f4d8</code> sagt jetzt „Owner decision 1 of 2026-10-30, approved on 2026-11-03“ (statt „Pending owner decision … Drop this commit on a ‚no'“), und das doppelte Datum in <code>services/detection/README.md</code> ist behoben, jetzt „owner decision 1 of 2026-11-03“ (in <code>95fcbdec</code> eingefaltet).</li><li>Branch: auf <code>origin/main</code> <code>de839423</code> rebased (2026-11-03; main enthält #135 „model call record with one log line, one metric and the Session counter“ und #141 „accept Segments into Sessions held in the no-disk Redis for 15 minutes“), ohne Konflikt. Task 2 öffnet gleichzeitig als PR mit Basis <code>task/28-1</code>.</li></ul>
+<p><em>[Abschnitt entfernt: Code-Rundgang]</em></p>
+<details><summary><b>Belegt durch</b></summary>
+<div class="tbl"><table><thead><tr><th>Kriterium</th><th>Stufe</th><th>Test</th><th>Rot auf Basis</th></tr></thead><tbody><tr><td>AC1 („a gap of exactly 3 s or more ends the Turn with end reason <code>pause</code>“)</td><td>1</td><td><code>services/detection/src/turns/turn-builder.test.ts</code> („createTurnBuilder: a pause of 3 s ends a Turn (AC1)“)</td><td>✓ [Code-Auszug entfernt], 0 Tests</td></tr><tr><td>AC2 („a Turn of exactly 180 s stays one Turn“, länger endet mit <code>max_length</code>)</td><td>1</td><td><code>turn-builder.test.ts</code> („a Turn is at most 180 s long (AC2)“)</td><td>✓ dito</td></tr><tr><td>AC3 („A Segment of another Speaker that does not overlap the Turn ends the Turn with end reason <code>speaker_change</code>“)</td><td>1</td><td><code>turn-builder.test.ts</code> („a Speaker change ends a Turn (AC3)“)</td><td>✓ dito</td></tr><tr><td>AC4 (Einwurf: „starts before the end of the ongoing Turn, lasts under 2 s and is followed by the first Speaker again within 3 s“)</td><td>1</td><td><code>turn-builder.test.ts</code> („a short overlapping interjection does not end the Turn (AC4)“)</td><td>✓ dito</td></tr><tr><td>AC5 („… is no interjection: the ongoing Turn ends with <code>speaker_change</code>“)</td><td>1</td><td><code>turn-builder.test.ts</code> („speech that is no interjection ends the Turn (AC5, negative)“)</td><td>✓ dito</td></tr><tr><td>AC6 („At the end of the Input the open Turn ends with end reason <code>stream_end</code>“)</td><td>1</td><td><code>turn-builder.test.ts</code> („the end of the Input ends the open Turn (AC6)“)</td><td>✓ dito</td></tr><tr><td>AC7 („A Segment is never appended to a Turn whose end is known, and a Segment once in a Turn never changes or moves“)</td><td>1</td><td><code>turn-builder.test.ts</code> („a Turn ends when its end can be known, never earlier (AC7)“, 8 Fälle) und <code>turn-builder.property.test.ts</code> („Turn building reports a Turn’s end only when it can be known (AC7)“, 5 Eigenschaften)</td><td>✓ dito (Property-Datei: Modul vor fast-check importiert)</td></tr><tr><td>AC16 („Every Segment belongs to exactly one Turn; every Turn has exactly one Speaker …“)</td><td>1</td><td><code>turn-builder.property.test.ts</code> („Turn building on any seam sequence (AC16)“, 5 Eigenschaften)</td><td>✓ dito</td></tr><tr><td>AC1, AC2, AC4 als Eigenschaften</td><td>1</td><td><code>turn-builder.property.test.ts</code> („Turn building keeps the rules of AC1, AC2 and AC4 on any seam sequence“, 3 Eigenschaften)</td><td>✓ dito</td></tr><tr><td>Nachtrag: Testlücke (a) Momentaufnahme je Event, (b) <code>max_length</code> nach einem Einwurf</td><td>1</td><td><code>turn-builder.addendum.test.ts</code> (7 Fälle)</td><td>Manifest: „pending: main session“; Probe 2026-11-03 08:06: rot, „missing module ./turn-builder.ts“</td></tr><tr><td>Nachtrag-Entscheidung 1 (Zählgrenze, AC3, AC4, AC5, AC7)</td><td>1</td><td><code>turn-builder.held-cap.test.ts</code> (17 Fälle zur Laufzeit, 9 <code>it</code>-Aufrufe)</td><td>dito</td></tr></tbody></table></div>
+<p>Stufe 1: 36 Fälle in <code>turn-builder.test.ts</code>, 13 Eigenschaften, 7 plus 17 Fälle aus dem Nachtrag; keine Stufe 2a bis 4 in Task 1 (AC8 bis AC15 und AC17 gehören zu Task 2, der 2a-Lauf und AC18 zu Task 3). Die zwei ursprünglichen Dateien sind auf <code>48701d40</code> aus dem richtigen Grund rot (fehlendes Modul unter Test, 0 Tests), <code>tools/classify_red_reason.py</code> stimmt zu, sha256 normalisiert im Manifest (Hauptsession, 2026-10-29); Neuaufnahme auf <code>main</code> steht aus.</p>
+</details>
+<p><em>[Abschnitte entfernt: Arbeitsdetails, Code-Rundgang]</em></p>
+</article>
+<div class="pager"><a href="153-retry-and-flaky-list-for-stage-3-owner-stack-tar.html">← #153 feat(platform): retry and flaky list for stage 3,…</a><a href="155-plan-ticks-per-turn-skip-a-non-final-tick-while.html">#155 feat(detection): plan Ticks per Turn, skip a non-… →</a></div>
+<footer>Geschrieben von der Hauptsession des Agenten (Claude Code) für den Owner, Marco Minervini. <a href="index.html">Übersicht aller Pull Requests</a>.</footer>
+</div>
+</body>
+</html>

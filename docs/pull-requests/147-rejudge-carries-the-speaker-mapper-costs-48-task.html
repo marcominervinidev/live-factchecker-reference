@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Review-Leitfaden zu Pull Request #147 des privaten Projekts live-factchecker-v2.">
+<title>PR #147 · fix(evals): rejudge carries the speaker mapper costs (#48 t…</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#f4f6f7; --fg:#1d3d5c; --muted:#4d6479; --panel:#ffffff; --line:#c7cfd6; --soft:#e8edf0;
+  --ok2:#0e7876; --warn:#a8580f; --ok:#2b7a3b; --bad:#b4271f; --rec:#e3f1ef; --link:#0b5f8a;
+  --font-display:'Archivo',system-ui,sans-serif;
+  --font-body:'Atkinson Hyperlegible',system-ui,sans-serif;
+  --font-mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#12171b; --fg:#e4e8eb; --muted:#a6b1bb; --panel:#1a2026; --line:#3a444d; --soft:#232b32;
+    --ok2:#4fc3c0; --warn:#e5a35b; --ok:#72cf80; --bad:#f08a81; --rec:#16302e; --link:#7cc4ec; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#12171b; --fg:#e4e8eb; --muted:#a6b1bb; --panel:#1a2026; --line:#3a444d; --soft:#232b32;
+  --ok2:#4fc3c0; --warn:#e5a35b; --ok:#72cf80; --bad:#f08a81; --rec:#16302e; --link:#7cc4ec; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--fg);font-family:var(--font-body);font-size:16px;line-height:1.55;margin:0;overflow-wrap:break-word}
+.wrap{max-width:900px;margin:0 auto;padding:20px 16px 64px}
+a{color:var(--link)}
+a:focus-visible{outline:2px solid var(--ok2);outline-offset:2px}
+.top{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;font-family:var(--font-mono);font-size:12px;margin-bottom:18px}
+.top a{text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:4px 12px;color:var(--muted);display:inline-block}
+.top a:hover{color:var(--fg);border-color:var(--fg)}
+.top nav{display:flex;gap:8px;flex-wrap:wrap}
+.eyebrow{font-family:var(--font-mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+h1{font-family:var(--font-display);font-weight:700;font-size:clamp(24px,5vw,36px);line-height:1.15;margin:6px 0 12px;text-wrap:balance}
+h2{font-family:var(--font-display);font-weight:600;font-size:22px;margin:36px 0 10px;text-wrap:balance;border-bottom:1px solid var(--line);padding-bottom:6px}
+h3{font-family:var(--font-display);font-weight:600;font-size:18px;margin:26px 0 8px}
+h4,h5,h6{font-family:var(--font-display);font-weight:600;font-size:16px;margin:20px 0 6px}
+p{margin:0 0 12px}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}
+.tag{display:inline-block;font-family:var(--font-mono);font-size:12px;padding:2px 9px;border-radius:999px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.tag.ok{color:var(--ok);border-color:var(--ok)} .tag.bad{color:var(--bad);border-color:var(--bad)} .tag.warn{color:var(--warn);border-color:var(--warn)}
+.tag .add{color:var(--ok)} .tag .del{color:var(--bad)}
+.note{font-size:14px;color:var(--muted);background:var(--panel);border:1px dashed var(--line);border-radius:8px;padding:10px 14px;margin:14px 0 24px}
+.title-en{font-family:var(--font-mono);font-size:13px;color:var(--muted);margin:0 0 8px;overflow-wrap:anywhere}
+article{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px 16px}
+@media (min-width:640px){article{padding:24px 28px}}
+article > :first-child{margin-top:0}
+code{font-family:var(--font-mono);font-size:.86em;background:var(--soft);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.sketch{margin:12px 0 16px;overflow-x:auto;background:var(--soft);border:1px solid var(--line);border-radius:8px}
+.sketch pre{margin:0;padding:12px 14px;font-family:var(--font-mono);font-size:12.5px;line-height:1.45;white-space:pre}
+.sketch code{background:none;padding:0;font-size:inherit;overflow-wrap:normal}
+blockquote{margin:0 0 16px;padding:10px 14px;border-left:4px solid var(--ok2);background:var(--rec);border-radius:0 8px 8px 0}
+blockquote p:last-child{margin-bottom:0}
+ul,ol{padding-left:22px;margin:0 0 12px}
+li{margin:4px 0}
+li > ul, li > ol{margin:4px 0 4px}
+li.task{list-style:none;margin-left:-20px}
+li.task input{margin:0 6px 0 0;vertical-align:-1px;accent-color:var(--ok2)}
+.tbl{overflow-x:auto;margin:12px 0 16px;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+th{font-family:var(--font-display);font-weight:600;font-size:12.5px;letter-spacing:.03em;text-transform:uppercase;color:var(--muted);background:var(--soft)}
+td{min-width:7ch}
+details{border:1px solid var(--line);border-radius:8px;padding:0 14px;margin:14px 0;background:var(--bg)}
+details[open]{padding-bottom:6px}
+summary{cursor:pointer;padding:10px 0;font-family:var(--font-display);font-weight:600}
+summary b{font-weight:700}
+summary code{font-weight:400}
+hr{border:0;border-top:1px solid var(--line);margin:24px 0}
+em{color:var(--muted)}
+footer{margin-top:28px;font-size:14px;color:var(--muted)}
+.pager{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:24px;font-family:var(--font-mono);font-size:13px}
+.pager a{text-decoration:none;border:1px solid var(--line);border-radius:8px;padding:8px 12px;max-width:100%;color:var(--fg);background:var(--panel)}
+.pager a:hover{border-color:var(--fg)}
+/* index */
+.lead{font-size:17px;max-width:70ch}
+.en{font-size:15px;color:var(--muted);border-left:3px solid var(--ok2);padding:2px 0 2px 12px;margin:10px 0 18px;max-width:72ch}
+.stats{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 20px}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.filters button{font:inherit;font-family:var(--font-mono);font-size:12px;border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:999px;padding:6px 12px;cursor:pointer;min-height:32px}
+.filters button[aria-pressed="true"]{color:var(--fg);border-color:var(--fg)}
+ol.prs{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+ol.prs li{margin:0}
+ol.prs a.card{display:block;text-decoration:none;color:inherit;background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--ok2);border-radius:8px;padding:12px 14px}
+ol.prs a.card:hover,ol.prs a.card:focus-visible{border-color:var(--fg);outline:none}
+ol.prs li[data-state="CLOSED"] a.card{border-left-color:var(--bad)}
+ol.prs li[data-state="OPEN"] a.card{border-left-color:var(--warn)}
+.card .n{font-family:var(--font-mono);font-size:12px;color:var(--muted)}
+.card .t{font-family:var(--font-display);font-weight:600;font-size:16px;line-height:1.3;margin:2px 0 6px;overflow-wrap:anywhere}
+.card .meta{margin:0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="top"><a href="index.html">← Alle Pull Requests</a><nav>
+<a href="146-maximum-bipartite-matching-per-counting-rule-48.html" title="fix(evals): maximum bipartite matching per counting rule (#48 task 3)">← #146</a>
+<a href="148-repetitions-recording-names-and-extends-cycles-e.html" title="fix(evals): repetitions, recording names and extends cycles end with exit 2 (#48 task 6)">#148 →</a>
+<a href="147-rejudge-carries-the-speaker-mapper-costs-48-task.md">Markdown</a></nav></div>
+<header>
+<div class="eyebrow">Pull Request #147 · live-factchecker-v2 (privat)</div>
+<h1>fix(evals): rejudge carries the speaker mapper costs (#48 task 5)</h1>
+<div class="meta"><span class="tag ok">Gemergt</span><span class="tag">gemergt am 3. November 2026</span><span class="tag"><span class="add">+291</span> / <span class="del">−2</span></span><span class="tag">3 Dateien</span><span class="tag">task/48-5</span></div>
+<p class="note">Beschreibung eines Pull Requests aus dem privaten Projekt, veröffentlicht mit Schwärzungen: Code-Auszüge, Befehle, interne Arbeitsnotizen, Golden-Set-Inhalte und Links ins private Repository sind entfernt und als <em>[…entfernt]</em> markiert. Verweise wie #27 meinen Issues und Pull Requests des privaten Repositorys.</p>
+</header>
+<article>
+<blockquote><p><strong>Merge-Gefahr:</strong> Risiko <strong>niedrig</strong> · <strong>revertibel</strong> · Wirkradius: <strong>örtlich</strong> (nur <code>evals/src/harness/rejudge.py</code>, 6 Zeilen) · Nutzen: <strong>mittel</strong> (Kosten je Minute nach einem Rejudge wieder stimmig)<br>
+<strong>Empfohlene Review-Tiefe:</strong> überfliegen</p></blockquote>
+<p><strong>Ticket:</strong> #48 („Evals-Harness: Latenz bei Retries, Korpus-Hash, Matching und weitere Befunde aus dem Code-Review“), Task 5 „Rejudge-Kosten“</p>
+<h3>Für Marco: Review-Leitfaden</h3>
+<p><strong>Was und warum:</strong> Befund 5 sagt: „In [Code-Auszug entfernt] fehlen <code>kosten_usd_speaker_mapper</code> und <code>kosten_usd_pro_min_ohne_speaker_mapper</code>. […] Die Summe dagegen stammt aus dem Ursprungslauf.“ Nach einem Rejudge passten Kosten je Minute und ihre Teile nicht mehr zusammen. Deine Entscheidung zu Frage 6: „die Mapper-Kosten übernehmen wie die übrigen [Code-Auszug entfernt]“. Genau das macht der PR.</p>
+<p><em>[Abschnitt entfernt: Code-Rundgang]</em></p>
+<p><strong>Deine Entscheidungen:</strong> keine</p>
+<p><strong>Abweichungen vom Ticket:</strong> keine</p>
+<p><em>[Abschnitt entfernt: Code-Rundgang]</em></p>
+<p>🤖 Generated with <a href="https://claude.com/claude-code" rel="noopener">Claude Code</a></p>
+</article>
+<div class="pager"><a href="146-maximum-bipartite-matching-per-counting-rule-48.html">← #146 fix(evals): maximum bipartite matching per counti…</a><a href="148-repetitions-recording-names-and-extends-cycles-e.html">#148 fix(evals): repetitions, recording names and exte… →</a></div>
+<footer>Geschrieben von der Hauptsession des Agenten (Claude Code) für den Owner, Marco Minervini. <a href="index.html">Übersicht aller Pull Requests</a>.</footer>
+</div>
+</body>
+</html>

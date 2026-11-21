@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Review-Leitfaden zu Pull Request #141 des privaten Projekts live-factchecker-v2.">
+<title>PR #141 · feat(detection): accept Segments into Sessions held in the …</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#f4f6f7; --fg:#1d3d5c; --muted:#4d6479; --panel:#ffffff; --line:#c7cfd6; --soft:#e8edf0;
+  --ok2:#0e7876; --warn:#a8580f; --ok:#2b7a3b; --bad:#b4271f; --rec:#e3f1ef; --link:#0b5f8a;
+  --font-display:'Archivo',system-ui,sans-serif;
+  --font-body:'Atkinson Hyperlegible',system-ui,sans-serif;
+  --font-mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#12171b; --fg:#e4e8eb; --muted:#a6b1bb; --panel:#1a2026; --line:#3a444d; --soft:#232b32;
+    --ok2:#4fc3c0; --warn:#e5a35b; --ok:#72cf80; --bad:#f08a81; --rec:#16302e; --link:#7cc4ec; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#12171b; --fg:#e4e8eb; --muted:#a6b1bb; --panel:#1a2026; --line:#3a444d; --soft:#232b32;
+  --ok2:#4fc3c0; --warn:#e5a35b; --ok:#72cf80; --bad:#f08a81; --rec:#16302e; --link:#7cc4ec; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--fg);font-family:var(--font-body);font-size:16px;line-height:1.55;margin:0;overflow-wrap:break-word}
+.wrap{max-width:900px;margin:0 auto;padding:20px 16px 64px}
+a{color:var(--link)}
+a:focus-visible{outline:2px solid var(--ok2);outline-offset:2px}
+.top{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;font-family:var(--font-mono);font-size:12px;margin-bottom:18px}
+.top a{text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:4px 12px;color:var(--muted);display:inline-block}
+.top a:hover{color:var(--fg);border-color:var(--fg)}
+.top nav{display:flex;gap:8px;flex-wrap:wrap}
+.eyebrow{font-family:var(--font-mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+h1{font-family:var(--font-display);font-weight:700;font-size:clamp(24px,5vw,36px);line-height:1.15;margin:6px 0 12px;text-wrap:balance}
+h2{font-family:var(--font-display);font-weight:600;font-size:22px;margin:36px 0 10px;text-wrap:balance;border-bottom:1px solid var(--line);padding-bottom:6px}
+h3{font-family:var(--font-display);font-weight:600;font-size:18px;margin:26px 0 8px}
+h4,h5,h6{font-family:var(--font-display);font-weight:600;font-size:16px;margin:20px 0 6px}
+p{margin:0 0 12px}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}
+.tag{display:inline-block;font-family:var(--font-mono);font-size:12px;padding:2px 9px;border-radius:999px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.tag.ok{color:var(--ok);border-color:var(--ok)} .tag.bad{color:var(--bad);border-color:var(--bad)} .tag.warn{color:var(--warn);border-color:var(--warn)}
+.tag .add{color:var(--ok)} .tag .del{color:var(--bad)}
+.note{font-size:14px;color:var(--muted);background:var(--panel);border:1px dashed var(--line);border-radius:8px;padding:10px 14px;margin:14px 0 24px}
+.title-en{font-family:var(--font-mono);font-size:13px;color:var(--muted);margin:0 0 8px;overflow-wrap:anywhere}
+article{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px 16px}
+@media (min-width:640px){article{padding:24px 28px}}
+article > :first-child{margin-top:0}
+code{font-family:var(--font-mono);font-size:.86em;background:var(--soft);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.sketch{margin:12px 0 16px;overflow-x:auto;background:var(--soft);border:1px solid var(--line);border-radius:8px}
+.sketch pre{margin:0;padding:12px 14px;font-family:var(--font-mono);font-size:12.5px;line-height:1.45;white-space:pre}
+.sketch code{background:none;padding:0;font-size:inherit;overflow-wrap:normal}
+blockquote{margin:0 0 16px;padding:10px 14px;border-left:4px solid var(--ok2);background:var(--rec);border-radius:0 8px 8px 0}
+blockquote p:last-child{margin-bottom:0}
+ul,ol{padding-left:22px;margin:0 0 12px}
+li{margin:4px 0}
+li > ul, li > ol{margin:4px 0 4px}
+li.task{list-style:none;margin-left:-20px}
+li.task input{margin:0 6px 0 0;vertical-align:-1px;accent-color:var(--ok2)}
+.tbl{overflow-x:auto;margin:12px 0 16px;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+th{font-family:var(--font-display);font-weight:600;font-size:12.5px;letter-spacing:.03em;text-transform:uppercase;color:var(--muted);background:var(--soft)}
+td{min-width:7ch}
+details{border:1px solid var(--line);border-radius:8px;padding:0 14px;margin:14px 0;background:var(--bg)}
+details[open]{padding-bottom:6px}
+summary{cursor:pointer;padding:10px 0;font-family:var(--font-display);font-weight:600}
+summary b{font-weight:700}
+summary code{font-weight:400}
+hr{border:0;border-top:1px solid var(--line);margin:24px 0}
+em{color:var(--muted)}
+footer{margin-top:28px;font-size:14px;color:var(--muted)}
+.pager{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:24px;font-family:var(--font-mono);font-size:13px}
+.pager a{text-decoration:none;border:1px solid var(--line);border-radius:8px;padding:8px 12px;max-width:100%;color:var(--fg);background:var(--panel)}
+.pager a:hover{border-color:var(--fg)}
+/* index */
+.lead{font-size:17px;max-width:70ch}
+.en{font-size:15px;color:var(--muted);border-left:3px solid var(--ok2);padding:2px 0 2px 12px;margin:10px 0 18px;max-width:72ch}
+.stats{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 20px}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.filters button{font:inherit;font-family:var(--font-mono);font-size:12px;border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:999px;padding:6px 12px;cursor:pointer;min-height:32px}
+.filters button[aria-pressed="true"]{color:var(--fg);border-color:var(--fg)}
+ol.prs{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+ol.prs li{margin:0}
+ol.prs a.card{display:block;text-decoration:none;color:inherit;background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--ok2);border-radius:8px;padding:12px 14px}
+ol.prs a.card:hover,ol.prs a.card:focus-visible{border-color:var(--fg);outline:none}
+ol.prs li[data-state="CLOSED"] a.card{border-left-color:var(--bad)}
+ol.prs li[data-state="OPEN"] a.card{border-left-color:var(--warn)}
+.card .n{font-family:var(--font-mono);font-size:12px;color:var(--muted)}
+.card .t{font-family:var(--font-display);font-weight:600;font-size:16px;line-height:1.3;margin:2px 0 6px;overflow-wrap:anywhere}
+.card .meta{margin:0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="top"><a href="index.html">← Alle Pull Requests</a><nav>
+<a href="140-daily-owner-hour-45-minutes-review-and-merge-15.html" title="docs(process): daily owner hour, 45 minutes review and merge, 15 minutes wayfinder">← #140</a>
+<a href="142-dependabot-leaves-the-majors-of-typescript-and-t.html" title="ci(ci): dependabot leaves the majors of typescript and @types/node to their own PR">#142 →</a>
+<a href="141-accept-segments-into-sessions-held-in-the-no-dis.md">Markdown</a></nav></div>
+<header>
+<div class="eyebrow">Pull Request #141 · live-factchecker-v2 (privat)</div>
+<h1>feat(detection): accept Segments into Sessions held in the no-disk Redis for 15 minutes</h1>
+<div class="meta"><span class="tag ok">Gemergt</span><span class="tag">gemergt am 3. November 2026</span><span class="tag"><span class="add">+2.947</span> / <span class="del">−51</span></span><span class="tag">37 Dateien</span><span class="tag">task/27-3</span></div>
+<p class="note">Beschreibung eines Pull Requests aus dem privaten Projekt, veröffentlicht mit Schwärzungen: Code-Auszüge, Befehle, interne Arbeitsnotizen, Golden-Set-Inhalte und Links ins private Repository sind entfernt und als <em>[…entfernt]</em> markiert. Verweise wie #27 meinen Issues und Pull Requests des privaten Repositorys.</p>
+</header>
+<article>
+<blockquote><p><strong>Merge-Gefahr:</strong> Risiko <strong>hoch</strong> · <strong>nicht revertibel</strong> (Security-Anteile nach der Herleitung der PR-Vorlage, <code>.github/pull_request_template.md</code>: „nicht revertibel = Verträge/Schema, Migration oder Datenverlust, Secrets/Security, CI/Branch-Schutz, nach außen sichtbares Verhalten“ und „hoch = nicht revertibel oder Wirkradius System“: die Server-Grenzen in <code>packages/service-kit/src/lifecycle.ts</code> gelten für jeden Dienst, Transkripttext liegt im Redis und der Nachtrag zu <code>docs/spec/datenschutz.md</code> ändert die Aufbewahrung, dazu die Scanner-Ausnahmen aus Entscheidung 5 unten („Scanner-Ausnahmen bestätigen“); Kette: #28 (privates Repo) („T3: Turn building and Tick plan“) Task 1 („Turn building“) und 2 („Tick plan and skip rule“) bauen auf dem Export <code>Logger</code> und der Logfeldliste auf, ein Revert nach deren Merge scheitert am Typecheck. Die Routes selbst sind intern und von der Edge nicht geroutet, Session-Daten verfallen nach 15 Minuten. Einstufung am 2026-10-30 vom Gesamtreview angehoben (Reviewer B1: „Merge-Gefahr in drei Entwürfen zu niedrig eingestuft“), vorher mittel/revertibel) · Wirkradius: <strong>dienstübergreifend</strong> (die Server-Grenzen und die <code>routes</code>-Option in <code>packages/service-kit</code> gelten für jeden Node-Dienst; das Logfeld <code>segmentId</code> ändert die geschlossene Feldliste) · Nutzen: <strong>hoch</strong> (Segment-Naht von Inkrement 1: T3 (#28 (privates Repo), „Turn building and Tick plan“) und T8 (<code>docs/process/tickets.md</code>, Zeile „T8 Measurement path“: „text-mode replay over the Golden Set through the segment seam“) bauen auf der Session auf)<br>
+<strong>Empfohlene Review-Tiefe:</strong> <code>store.ts</code> (Lua) und <code>routes.ts</code> Zeile für Zeile, sonst gezielt die genannten Stellen</p></blockquote>
+<p><strong>Ticket:</strong> #27 (privates Repo) („T2: Segment seam and Session: segment contract, Session in no-disk Redis, replay Inputs“) · <strong>Task:</strong> 3 von 3 („Session store and Segment routes in the detection service“) · <strong>Urteile:</strong> 2 von 2 passt, Kanarienvogel erkannt (blinder Richter auf Fable 5.1, lokaler Lauf <code>lfc-27-acc</code> vom 2026-10-30 auf <code>0685fa0d</code>; Urteile als Kommentar beim Öffnen, Quelle <code>evidence-27-3/judge.md</code>; auf <code>main</code> wird der Lauf wiederholt)</p>
+<p><em>[Abschnitt entfernt: Arbeitsdetails]</em></p>
+<h3>Für Marco: Review-Leitfaden</h3>
+<p><strong>Was und warum:</strong> Der Dienst nimmt Segmente in Sessions an, die nur im Arbeitsspeicher liegen und nach 15 Minuten verfallen; Größe und Anzahl der Sessions sind begrenzt.</p>
+<p><em>[Abschnitt entfernt: Code-Rundgang]</em></p>
+<p><strong>Deine Entscheidungen:</strong></p>
+<ul><li class="task"><input type="checkbox" disabled checked> <strong>1. 544 Produktionszeilen (Warnung ab 400, Sperre ab 800): ein PR oder <code>service-kit</code> abtrennen?</strong> Empfehlung: ein PR.</li><li class="task"><input type="checkbox" disabled checked> [Sicherheitsdetail entfernt]</li><li class="task"><input type="checkbox" disabled checked> <strong>3. Byte-Budget und [Code-Auszug entfernt] ohne Test der Lua-Logik?</strong></li><li class="task"><input type="checkbox" disabled checked> <strong>4. Wörter und Sprecher-Labels im Session-Stream bestätigen?</strong> Empfehlung: bestätigen; T3 ([#28](<a href="https://github" rel="noopener">https://github</a>.</li><li class="task"><input type="checkbox" disabled checked> <strong>5. Scanner-Ausnahmen bestätigen (Rebase-Probe 2026-10-30, <code>30f08477</code>, <code>1f56b723</code>, <code>7d7b3b3f</code>)?</strong> Empfehlung: alle bestätigen.</li></ul>
+<p><em>[Abschnitt entfernt: Code-Rundgang]</em></p>
+<p><strong>Abweichungen vom Ticket:</strong></p>
+<ul><li>Byte-Budget je Session und eine Obergrenze für gleichzeitige Sessions standen nicht im ursprünglichen Ticket; sie kommen aus deiner Entscheidung vom 2026-10-29 und stehen seitdem als AC19 im Ticket.</li><li>Pfade über die Liste von Task 3 hinaus: <code>packages/service-kit</code> (<code>routes</code>, Server-Grenzen, <code>segmentId</code>, Export <code>Logger</code>), <code>.claude/rules/platform.md</code> (beide in <code>taskNotes.3</code> vorgesehen: „Production paths Task 3 needs beyond the ticket's list; kept out of <code>tasks</code> on purpose, because every path there is frozen for the implementer.“), <code>.claude/rules/pipeline.md</code>, <code>docs/spec/datenschutz.md</code> (datierter Nachtrag), <code>compose.yml</code>, <code>.semgrepignore</code> (Entscheidung 5 c: Scanner-Ausnahme für die eingefrorene <code>config.session.test.ts</code>) und nach dem Rebase <code>compose.dev.yml</code> (Gesamtreview W3: „[Code-Auszug entfernt] hängt <code>@lfc/contracts</code> nicht ein“, W12).</li><li>Die Lebensdauer ist keine Konstante, wie im Ticket unter Shape steht („every write sets the lifetime (900 s, constant; the store takes the lifetime as a constructor argument so 2a can use seconds) on all keys of the Session“), sondern kommt aus [Code-Auszug entfernt] (Tor 1 (privates Repo): „[Code-Auszug entfernt] aus der Umgebung, ganze Sekunden ab 1.“).</li><li>Drei Entsperrungen eingefrorener Dateien durch dich (Manifest <code>unlocks</code>). Beleg für den 2a-Lauf nach dem dritten Nachtrag: 27 Szenarien, 230 Schritte bestanden (lokal, <code>evidence-27-3/2a-addendum3b.log</code>); drei Spezifikations-Mutanten (Index nie aufgeräumt, Index beim Anhängen nicht verlängert, Budget nach UTF-16-Länge) fallen je am gemeinten Szenario (<code>2a-addendum3b-mutant-*.log</code>).</li><li>[Sicherheitsdetail entfernt]</li><li>[Kontodetail entfernt] Die Rotläufe sind auf der Ersatzbasis <code>task/27-1</code> aufgenommen und werden auf <code>main</code> neu aufgenommen (Rebase-Probe: 23 von 27 rot, siehe „Belegt durch“).</li><li>Agenten haben die <code>gh</code>-CLI nur lesend benutzt, obwohl <code>implementer.md</code> sie verbietet (Abschnitt „Forbidden, no exceptions“: „[Code-Auszug entfernt], <code>gh</code>, branch switching, <code>reset</code>, <code>stash</code>, <code>rebase</code>, <code>merge</code>, [Code-Auszug entfernt], any git or gh command ending in a pipe.“). Das Briefing hatte es erlaubt.</li><li>Konflikte beim Rebase auf <code>main</code> (Rebase-Probe 2026-10-30, <code>evidence-nov1/conflicts.md</code>): Mit #26 Task 1 („model call record and Session counter (format)“) kollidieren der Kopfkommentar von <code>packages/service-kit/src/logger.ts</code>, die Logzeile in <code>.claude/rules/platform.md</code> und <code>packages/service-kit/README.md</code>; mit #26 Task 2 („retry and flaky list in the test targets, owner stack targets“) der Absatz zum Build in <code>services/detection/README.md</code>; in <code>.semgrepignore</code> treffen die Blöcke von #26 Task 1, #26 Task 2 und diesem PR unter „Frozen tests“ zusammen (alle Blöcke und Pfade behalten). <code>segmentId</code> in [Code-Auszug entfernt] mergt ohne Konflikt als [Code-Auszug entfernt] und wird von Hand [Code-Auszug entfernt], weil nach #26 jede Segment-Id (<code>s-&lt;Ziffern&gt;</code>) ein gültiges Label ist. Die aufgelösten Dateien liegen als <code>evidence-nov1/27-3-on-main-after-26.patch</code> bereit. Danach kommt ein Commit dazu: <code>compose.dev.yml</code> hängt <code>packages/contracts/src</code> ein, README und <code>platform.md</code> nennen es (<code>evidence-nov1/27-3-compose-dev-contracts.patch</code>).</li></ul>
+<details><summary><b>Belegt durch</b></summary>
+<div class="tbl"><table><thead><tr><th>Kriterium</th><th>Stufe</th><th>Test</th><th>Rot auf Basis</th></tr></thead><tbody><tr><td>AC5 neue Session: neue Id, 0 Segmente, 900 s Restlebensdauer</td><td>2a</td><td><code>services/detection/features/session.feature</code> („Creating a Session returns a new id with zero Segments and 15 minutes to live“)</td><td>✓ [Code-Auszug entfernt] → 404</td></tr><tr><td>AC6 angenommenes Segment erneuert die Lebensdauer jedes Schlüssels; Zustand zeigt Anzahl und letzte Id</td><td>2a</td><td><code>session.feature</code> („An accepted Segment renews the lifetime of every key of the Session“)</td><td>✓ [Code-Auszug entfernt] → 404</td></tr><tr><td>AC7 nach Ablauf ist die Session unbekannt und kein Schlüssel bleibt</td><td>2a</td><td><code>session.feature</code> („When the lifetime after the last Segment has run out, …“)</td><td>✓ [Code-Auszug entfernt] → 404</td></tr><tr><td>AC8 + AC12 vertragswidriges Segment: Feld genannt, nichts gespeichert, Lebensdauer nicht erneuert, kein Wort im Log</td><td>2a</td><td><code>session.feature</code> (Outline „A Segment with &lt;defect&gt; is rejected naming "&lt;field&gt;" …“: <code>overlap</code>, <code>speaker</code> als Zahl, <code>finalizedAt</code> vor <code>end</code>, Name als <code>speaker</code>)</td><td>✓ [Code-Auszug entfernt] → 404</td></tr><tr><td>AC9 aufsteigende Ids, auch über <code>s-9999</code> hinaus</td><td>2a</td><td><code>session.feature</code> (Outline „After Segment &lt;last&gt;, the service accepts Segment &lt;next&gt;“)</td><td>✓ [Code-Auszug entfernt] → 404</td></tr><tr><td>AC9 Duplikat und falsche Reihenfolge abgewiesen, nichts gespeichert, Lebensdauer nicht erneuert</td><td>2a</td><td><code>session.feature</code> (Outline „After Segment &lt;last&gt;, the service rejects Segment &lt;next&gt; …“; Vergleich gegen das letzte angenommene Segment und Schritt zur Lebensdauer nach deinen Entsperrungen)</td><td>✓ [Code-Auszug entfernt] → 404 (Schritt zur Lebensdauer: Nachtrag, wird mit dem Neuaufnehmen auf <code>main</code> erfasst)</td></tr><tr><td>AC9 fremde <code>sessionId</code> abgewiesen, nichts gespeichert</td><td>2a</td><td><code>session.feature</code> („A Segment of another Session is rejected and nothing is stored“)</td><td>✓ [Code-Auszug entfernt] → 404</td></tr><tr><td>AC9 / AC6 angenommenes Segment liegt in einem Schlüssel der Session (Nachtrag, Mutant M1: „XADD ohne Segmentfeld“)</td><td>2a</td><td><code>session.feature</code> („An accepted Segment is stored in a Redis key of the Session“)</td><td>Nachtrag nach dem Rotlauf; wird mit dem Neuaufnehmen auf <code>main</code> erfasst</td></tr><tr><td>AC10 nie erzeugte und abgelaufene Session: „Session unknown“, keine wird angelegt</td><td>2a</td><td><code>session.feature</code> („… for a Session that never existed …“, „… for an expired Session … does not revive it“)</td><td>✓ [Code-Auszug entfernt] → 404</td></tr><tr><td>AC11 Redis ohne Persistenz ([Code-Auszug entfernt], tmpfs, kein Volume)</td><td>2a</td><td><code>session.feature</code> („The Redis that holds Sessions keeps nothing on disk“)</td><td>— grün auf der Basis (seit T1), Regressionsschutz</td></tr><tr><td>AC12 ein Event <code>segment.accepted</code> mit Session- und Segment-Id, kein Wort, kein Label</td><td>2a</td><td><code>session.feature</code> („Accepting a Segment logs one event …“)</td><td>✓ [Code-Auszug entfernt] → 404</td></tr><tr><td>AC12 abgewiesenes Segment loggt kein <code>segment.accepted</code>, kein Wort, kein Label (Nachtrag, Mutant M13: „<code>segment.accepted</code> vor dem Ergebnis“)</td><td>2a</td><td><code>session.feature</code> („A rejected Segment logs no "segment.accepted" event …“)</td><td>Nachtrag nach dem Rotlauf; wird mit dem Neuaufnehmen auf <code>main</code> erfasst</td></tr><tr><td>AC13 Session-Routes nicht über die Edge erreichbar</td><td>3</td><td><code>tests/api/features/segment-seam.feature</code> (Outline „&lt;method&gt; &lt;path&gt; answers 404 at the edge and reaches no service“, 4 Fälle)</td><td>— grün auf der Basis, Regressionsschutz (Catch-all der Edge, [Code-Auszug entfernt])</td></tr><tr><td>AC19 Byte-Budget je Session, [Code-Auszug entfernt], Index [Code-Auszug entfernt] nur Ids, läuft mit der spätesten Session ab (Nachtrag 3)</td><td>2a</td><td><code>session.feature</code> (5 Szenarien <code>@ac-19</code>: „no room for another Session“, abgelaufene zählen nicht, genau am Budget angenommen, 1 Byte darüber „Session full“ ohne Speichern und ohne Verlängerung, Index nur Ids und Ablauf mit der spätesten Session)</td><td>Nachtrag nach dem Rotlauf; wird mit dem Neuaufnehmen auf <code>main</code> erfasst</td></tr><tr><td>AC13 aus deiner Sicht („The Session routes are not reachable through the edge.“)</td><td>Abnahme</td><td><code>tests/acceptance/features/27/segment-seam.feature</code> (2 Fälle), Kanarienvogel <code>tests/acceptance/canaries/27.json</code></td><td>— kein Teststand</td></tr><tr><td>Tor 1 (privates Repo) Lebensdauer: [Code-Auszug entfernt] ganze Sekunden ab 1</td><td>1</td><td><code>services/detection/src/config.session.test.ts</code> („loadConfig, Session lifetime“, 8 Fälle)</td><td>✓ 8 von 8 scheitern (<code>sessionLifetimeSeconds</code> undefiniert)</td></tr></tbody></table></div>
+<p>AC5, AC8 und AC10 (Zeilen oben) liegen nach deiner Tor-1-Entscheidung (Tor 1 (privates Repo), „Beleg an Tor 2“: „AC5, AC8 und AC10 liegen auf Stufe 2a (der Stufe-3-Client erreicht nur die Edge).“) auf Stufe 2a statt 3, weil der Stufe-3-Client nur die Edge erreicht. Rotläufe auf <code>task/27-1</code> (Ersatzbasis) mit sha256 im Manifest: <code>session.feature</code> 20 Szenarien, 16 rot, alle an der ersten Anfrage. Grün blieben die 3 Readiness-Szenarien von #25 (T1, Walking skeleton) und AC11 („The Redis instance that holds Sessions runs without persistence“). <code>config.session.test.ts</code> scheitert 8 von 8; <code>tools/classify_red_reason.py</code> stimmt zu. [Kontodetail entfernt] Das Manifest nennt noch 16 von 20, aufgenommen vor der zweiten und dritten Entsperrung. Am Push-Tag wird der Rotlauf auf <code>main</code> neu aufgenommen und ins Manifest geschrieben.</p>
+</details>
+<p><em>[Abschnitte entfernt: Arbeitsdetails, Code-Rundgang]</em></p>
+<p>🤖 Generated with <a href="https://claude.com/claude-code" rel="noopener">Claude Code</a></p>
+</article>
+<div class="pager"><a href="140-daily-owner-hour-45-minutes-review-and-merge-15.html">← #140 docs(process): daily owner hour, 45 minutes revie…</a><a href="142-dependabot-leaves-the-majors-of-typescript-and-t.html">#142 ci(ci): dependabot leaves the majors of typescrip… →</a></div>
+<footer>Geschrieben von der Hauptsession des Agenten (Claude Code) für den Owner, Marco Minervini. <a href="index.html">Übersicht aller Pull Requests</a>.</footer>
+</div>
+</body>
+</html>

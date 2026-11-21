@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Review-Leitfaden zu Pull Request #153 des privaten Projekts live-factchecker-v2.">
+<title>PR #153 · feat(platform): retry and flaky list for stage 3, owner sta…</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#f4f6f7; --fg:#1d3d5c; --muted:#4d6479; --panel:#ffffff; --line:#c7cfd6; --soft:#e8edf0;
+  --ok2:#0e7876; --warn:#a8580f; --ok:#2b7a3b; --bad:#b4271f; --rec:#e3f1ef; --link:#0b5f8a;
+  --font-display:'Archivo',system-ui,sans-serif;
+  --font-body:'Atkinson Hyperlegible',system-ui,sans-serif;
+  --font-mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#12171b; --fg:#e4e8eb; --muted:#a6b1bb; --panel:#1a2026; --line:#3a444d; --soft:#232b32;
+    --ok2:#4fc3c0; --warn:#e5a35b; --ok:#72cf80; --bad:#f08a81; --rec:#16302e; --link:#7cc4ec; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#12171b; --fg:#e4e8eb; --muted:#a6b1bb; --panel:#1a2026; --line:#3a444d; --soft:#232b32;
+  --ok2:#4fc3c0; --warn:#e5a35b; --ok:#72cf80; --bad:#f08a81; --rec:#16302e; --link:#7cc4ec; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--fg);font-family:var(--font-body);font-size:16px;line-height:1.55;margin:0;overflow-wrap:break-word}
+.wrap{max-width:900px;margin:0 auto;padding:20px 16px 64px}
+a{color:var(--link)}
+a:focus-visible{outline:2px solid var(--ok2);outline-offset:2px}
+.top{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;font-family:var(--font-mono);font-size:12px;margin-bottom:18px}
+.top a{text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:4px 12px;color:var(--muted);display:inline-block}
+.top a:hover{color:var(--fg);border-color:var(--fg)}
+.top nav{display:flex;gap:8px;flex-wrap:wrap}
+.eyebrow{font-family:var(--font-mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+h1{font-family:var(--font-display);font-weight:700;font-size:clamp(24px,5vw,36px);line-height:1.15;margin:6px 0 12px;text-wrap:balance}
+h2{font-family:var(--font-display);font-weight:600;font-size:22px;margin:36px 0 10px;text-wrap:balance;border-bottom:1px solid var(--line);padding-bottom:6px}
+h3{font-family:var(--font-display);font-weight:600;font-size:18px;margin:26px 0 8px}
+h4,h5,h6{font-family:var(--font-display);font-weight:600;font-size:16px;margin:20px 0 6px}
+p{margin:0 0 12px}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}
+.tag{display:inline-block;font-family:var(--font-mono);font-size:12px;padding:2px 9px;border-radius:999px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.tag.ok{color:var(--ok);border-color:var(--ok)} .tag.bad{color:var(--bad);border-color:var(--bad)} .tag.warn{color:var(--warn);border-color:var(--warn)}
+.tag .add{color:var(--ok)} .tag .del{color:var(--bad)}
+.note{font-size:14px;color:var(--muted);background:var(--panel);border:1px dashed var(--line);border-radius:8px;padding:10px 14px;margin:14px 0 24px}
+.title-en{font-family:var(--font-mono);font-size:13px;color:var(--muted);margin:0 0 8px;overflow-wrap:anywhere}
+article{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px 16px}
+@media (min-width:640px){article{padding:24px 28px}}
+article > :first-child{margin-top:0}
+code{font-family:var(--font-mono);font-size:.86em;background:var(--soft);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.sketch{margin:12px 0 16px;overflow-x:auto;background:var(--soft);border:1px solid var(--line);border-radius:8px}
+.sketch pre{margin:0;padding:12px 14px;font-family:var(--font-mono);font-size:12.5px;line-height:1.45;white-space:pre}
+.sketch code{background:none;padding:0;font-size:inherit;overflow-wrap:normal}
+blockquote{margin:0 0 16px;padding:10px 14px;border-left:4px solid var(--ok2);background:var(--rec);border-radius:0 8px 8px 0}
+blockquote p:last-child{margin-bottom:0}
+ul,ol{padding-left:22px;margin:0 0 12px}
+li{margin:4px 0}
+li > ul, li > ol{margin:4px 0 4px}
+li.task{list-style:none;margin-left:-20px}
+li.task input{margin:0 6px 0 0;vertical-align:-1px;accent-color:var(--ok2)}
+.tbl{overflow-x:auto;margin:12px 0 16px;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+th{font-family:var(--font-display);font-weight:600;font-size:12.5px;letter-spacing:.03em;text-transform:uppercase;color:var(--muted);background:var(--soft)}
+td{min-width:7ch}
+details{border:1px solid var(--line);border-radius:8px;padding:0 14px;margin:14px 0;background:var(--bg)}
+details[open]{padding-bottom:6px}
+summary{cursor:pointer;padding:10px 0;font-family:var(--font-display);font-weight:600}
+summary b{font-weight:700}
+summary code{font-weight:400}
+hr{border:0;border-top:1px solid var(--line);margin:24px 0}
+em{color:var(--muted)}
+footer{margin-top:28px;font-size:14px;color:var(--muted)}
+.pager{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:24px;font-family:var(--font-mono);font-size:13px}
+.pager a{text-decoration:none;border:1px solid var(--line);border-radius:8px;padding:8px 12px;max-width:100%;color:var(--fg);background:var(--panel)}
+.pager a:hover{border-color:var(--fg)}
+/* index */
+.lead{font-size:17px;max-width:70ch}
+.en{font-size:15px;color:var(--muted);border-left:3px solid var(--ok2);padding:2px 0 2px 12px;margin:10px 0 18px;max-width:72ch}
+.stats{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 20px}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.filters button{font:inherit;font-family:var(--font-mono);font-size:12px;border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:999px;padding:6px 12px;cursor:pointer;min-height:32px}
+.filters button[aria-pressed="true"]{color:var(--fg);border-color:var(--fg)}
+ol.prs{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+ol.prs li{margin:0}
+ol.prs a.card{display:block;text-decoration:none;color:inherit;background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--ok2);border-radius:8px;padding:12px 14px}
+ol.prs a.card:hover,ol.prs a.card:focus-visible{border-color:var(--fg);outline:none}
+ol.prs li[data-state="CLOSED"] a.card{border-left-color:var(--bad)}
+ol.prs li[data-state="OPEN"] a.card{border-left-color:var(--warn)}
+.card .n{font-family:var(--font-mono);font-size:12px;color:var(--muted)}
+.card .t{font-family:var(--font-display);font-weight:600;font-size:16px;line-height:1.3;margin:2px 0 6px;overflow-wrap:anywhere}
+.card .meta{margin:0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="top"><a href="index.html">← Alle Pull Requests</a><nav>
+<a href="152-recompute-measured-runs-with-the-48-matching-no.html" title="chore(evals): recompute measured runs with the #48 matching, no API cost (#48 task 7)">← #152</a>
+<a href="154-build-turns-from-final-segments-with-end-reasons.html" title="feat(detection): build Turns from final Segments, with end reasons and knowable end times">#154 →</a>
+<a href="153-retry-and-flaky-list-for-stage-3-owner-stack-tar.md">Markdown</a></nav></div>
+<header>
+<div class="eyebrow">Pull Request #153 · live-factchecker-v2 (privat)</div>
+<h1>feat(platform): retry and flaky list for stage 3, owner stack targets and the dev stage</h1>
+<div class="meta"><span class="tag ok">Gemergt</span><span class="tag">gemergt am 5. November 2026</span><span class="tag"><span class="add">+810</span> / <span class="del">−20</span></span><span class="tag">22 Dateien</span><span class="tag">task/26-2</span></div>
+<p class="note">Beschreibung eines Pull Requests aus dem privaten Projekt, veröffentlicht mit Schwärzungen: Code-Auszüge, Befehle, interne Arbeitsnotizen, Golden-Set-Inhalte und Links ins private Repository sind entfernt und als <em>[…entfernt]</em> markiert. Verweise wie #27 meinen Issues und Pull Requests des privaten Repositorys.</p>
+</header>
+<article>
+<blockquote><p><strong>Merge-Gefahr:</strong> Risiko <strong>hoch</strong> · <strong>nicht revertibel</strong> · Wirkradius: <strong>System</strong> (<code>stack-tests.yml</code> betrifft jeden PR, main und jede Nacht; das Makefile nutzen CI und du; die Dev-Stufe liegt im Dockerfile des Erkennungsdienstes. Am 2026-10-30 vom Gesamtreview angehoben, Reviewer W12 („Entwürfe passen nicht zum Code“; zu diesem PR: „Wirkradius ‚dienstübergreifend‘, obwohl <code>stack-tests.yml</code> jeden PR, main und jede Nacht betrifft. Richtig wäre System; das Risiko bleibt hoch.“)) · Nutzen: <strong>hoch</strong> (Betriebsminimum von Inkrement 1, Tickettitel „Operations minimum: model call record with Session counter, retry and flaky list, owner stack targets“: die Wiederholungsregel R7 aus ADR 0011 (privates Repo) („ein fehlschlagender Test bekommt höchstens eine Wiederholung, besteht er sie, ist er flaky und CI öffnet ein Issue zur Ursachenanalyse“) und dein eigener Aufbau mit je einem Befehl)<br>
+[Sicherheitsdetail entfernt]</p></blockquote>
+<p>[Sicherheitsdetail entfernt]</p>
+<p><em>[Abschnitt entfernt: Arbeitsdetails]</em></p>
+<h3>Für Marco: Review-Leitfaden</h3>
+<p><strong>Was und warum:</strong> Stufe 3 wiederholt ein scheiterndes Szenario auf Wunsch einmal und schreibt jedes Szenario, das erst in der Wiederholung besteht, in eine Liste wackliger Tests. Dazu kommen Make-Ziele, mit denen der Owner seinen eigenen Stack startet und stoppt.</p>
+<p><em>[Abschnitt entfernt: Code-Rundgang]</em></p>
+<p><strong>Deine Entscheidungen:</strong></p>
+<ul><li class="task"><input type="checkbox" disabled checked> <strong>1. Owner-Ziele verweigern sich, wenn [Code-Auszug entfernt] gesetzt ist?</strong> Empfehlung: beibehalten.</li><li class="task"><input type="checkbox" disabled checked> <strong>2. AC10-Trockenlauf: [Code-Auszug entfernt] zeigt nur die Befehlszeile mit dem Namen ([Code-Auszug entfernt]; das Verzeichnis kommt exportiert aus [Code-Auszug entfernt] und erscheint nicht), keine Liste je Datei.</strong> Empfehlung: als erfüllt annehmen; eine echte Auflistung bräuchte einen eigenen [Code-Auszug entfernt] im Skript, den du sonst als Folgeauftrag nennst.</li><li class="task"><input type="checkbox" disabled checked> <strong>3. AC14 nur auf Docker Desktop?</strong> Empfehlung: für Inkrement 1 annehmen (dein Aufbau läuft auf dem Mac).</li><li class="task"><input type="checkbox" disabled checked> <strong>4. „[Code-Auszug entfernt] schreibt <code>flaky.txt</code> immer“ (Tor-1-Entscheidung Q2: „[Code-Auszug entfernt] schreibt <code>flaky.txt</code> immer (leer, wenn nichts wacklig war); <code>stack-tests.yml</code> wertet eine fehlende Datei als Fehler.“) heißt: immer, sobald Cucumber lief.</strong> Empfehlung: diese Auslegung annehmen; eine leere Datei in diesem Fall würde „nichts wacklig“ vortäuschen.</li><li class="task"><input type="checkbox" disabled checked> <strong>5. <code>taskRequirements.2</code> Punkt 3 im Manifest nur teilweise erfüllt</strong> Empfehlung: annehmen.</li><li class="task"><input type="checkbox" disabled checked> <strong>6. Scanner-Ausnahme bestätigen (Rebase-Probe 2026-10-30, Commit damals <code>0ba3e066</code>, heute <code>5d31e394</code> „chore(ci): semgrep: ignore the frozen flaky.test.ts of #26 task 2“)?</strong> Empfehlung: bestätigen.</li><li class="task"><input type="checkbox" disabled checked> <strong>7. Gesamtreview Security S1 (medium):</strong> ein Befund zum Umgang mit dem Geheimnis-Verzeichnis; Entscheidung und Behebung stehen im privaten Repo.</li><li class="task"><input type="checkbox" disabled checked> <strong>8. Gesamtreview Security L1 (low):</strong> ein Befund zur Testwiederholung auf Stufe 3; Entscheidung im privaten Repo.</li></ul>
+<p><strong>Abweichungen vom Ticket:</strong></p>
+<ul><li>AC5 bis AC7 auf Stufe 1 an aufgezeichneten Cucumber-Berichten statt eines Stufe-3-Szenarios, nach Tor-1-Entscheidung Q2 („AC5–AC7 auf Stufe 1 an aufgezeichneten Cucumber-Berichten statt eines Stufe-3-Szenarios, das genau einmal scheitert. Die Verdrahtung RETRIES → Cucumber-Retry → <code>flaky.txt</code> belegt Task 2 einmal im PR.“); die Verdrahtung ist einmal mit einem temporären, nicht eingecheckten Szenario belegt (unten, <code>verify.2</code>).</li><li>Das Ticket sagt unter „Contracts“: „CI workflows: unchanged. <code>stack-tests.yml</code> already sets [Code-Auszug entfernt] and <code>pr.yml</code> already reads <code>flaky.txt</code>.“; <code>stack-tests.yml</code> ändert sich trotzdem (fehlende <code>flaky.txt</code> ist ein Fehler, Q2 wie oben). Zusätzliche Pfade nach Q7 („Task 2 bekommt zusätzlich die Pfade <code>services/detection/Dockerfile</code> (neue Stufe <code>dev</code>: Quell-Mount, kein distroless), <code>compose.dev.yml</code>, <code>.github/workflows/stack-tests.yml</code> und eine Zeile in <code>tests/acceptance/README.md</code>.“).</li><li>[Code-Auszug entfernt] aus dem Ticket heißt im Makefile und Skript [Code-Auszug entfernt], nach Q6. <code>.gitignore</code> bleibt unverändert, obwohl das Ticket es unter „Paths“ nennt: <code>tests/*/reports/</code> ist schon ignoriert.</li><li>[Sicherheitsdetail entfernt]</li><li>Über das Ticket hinaus nach dem Rebase: <code>compose.dev.yml</code> hängt auch <code>packages/contracts/src</code> ein (<code>2900f8e4</code>, Architektur W12 wie oben), weil der Dienst seit #136 (privates Repo) („segment contract, schemaVersion 1, in Zod with a generated JSON Schema“) und #141 <code>@lfc/contracts</code> importiert; das war im Gesamtreview vom 2026-10-30 aufgeschoben, bis #26 Task 2 und #27 Task 3 beide auf <code>main</code> sind.</li><li>[Kontodetail entfernt] Die Commit-Hashes in diesem Text sind die des Rebase vom 2026-11-03 (HEAD <code>2900f8e4</code> auf <code>origin/main</code> <code>de839423</code>); alte Hashes stehen nur dort, wo ein Lauf auf einem älteren Stand gemeint ist, und sind dann als „damals“ bezeichnet.</li><li>[Sicherheitsdetail entfernt]</li></ul>
+<p><em>[Abschnitt entfernt: Code-Rundgang]</em></p>
+<details><summary><b>Belegt durch</b></summary>
+<p>Kriterien im Wortlaut des Tickets (#26, „Acceptance criteria“), gekürzt mit „…“.</p>
+<div class="tbl"><table><thead><tr><th>Kriterium</th><th>Stufe</th><th>Test</th><th>Rot auf Basis</th></tr></thead><tbody><tr><td>AC5 („With the retry setting at 1, the stage-3 test target runs a scenario that fails once and passes on its retry. The run is green and the scenario's name appears exactly once in the stage's flaky list.“)</td><td>1</td><td><code>scripts/ci/flaky.test.ts</code> („flakyScenarios (AC5): retry at 1, a scenario fails once and passes on its retry“, 3 Fälle; „flaky.ts CLI: … writes the scenario that failed once and passed on its retry exactly once (AC5)“), Fixture <code>fails-once-retry-1.ndjson</code></td><td>✓ fehlendes Modul <code>./flaky.ts</code></td></tr><tr><td>AC6 („A scenario that fails on both attempts makes the run red and does not appear in the flaky list.“)</td><td>1</td><td><code>scripts/ci/flaky.test.ts</code> („flakyScenarios (AC6): a scenario fails on both attempts“; CLI-Fall AC6), Fixture <code>fails-always-retry-1.ndjson</code></td><td>✓ fehlendes Modul</td></tr><tr><td>AC7 („Without the retry setting (the local default), a failing scenario is not retried. The run is red and the flaky list holds no entry.“)</td><td>1</td><td><code>scripts/ci/flaky.test.ts</code> („flakyScenarios (AC7): no retry, a scenario fails“; CLI-Fall AC7), Fixture <code>fails-once-no-retry.ndjson</code></td><td>✓ fehlendes Modul</td></tr><tr><td>Q2 („[Code-Auszug entfernt] schreibt <code>flaky.txt</code> immer (leer, wenn nichts wacklig war)“)</td><td>1</td><td><code>scripts/ci/flaky.test.ts</code> („lists nothing for an empty messages report“, „writes an empty list file for an empty messages report“)</td><td>✓ fehlendes Modul</td></tr><tr><td>AC8 („A retry setting other than 0 or 1 is refused before any scenario runs, with a message that names the allowed values. No report is written.“): verweigert 2, -1, yes, 0.5; gültig: unset, leer, 0, 1</td><td>1</td><td><code>tools/tests/test_make_targets.py</code> („test_test_api_refuses_an_invalid_retry_setting_before_any_scenario_runs“, „test_test_api_starts_the_stage_3_run_for_a_valid_retry_setting“)</td><td>✓ 4 Fehlschläge (RETRIES ungültig mit exit 0 angenommen)</td></tr><tr><td>AC9 („The stage-4 target validates the retry setting in the same way (AC8). While no client exists it stays the no-op from T1 and writes no flaky list.“)</td><td>1</td><td><code>tools/tests/test_make_targets.py</code> („test_test_e2e_refuses_an_invalid_retry_setting_and_writes_no_report“, „test_test_e2e_stays_a_no_op_without_a_flaky_list_for_a_valid_retry_setting“)</td><td>✓ 4 Fehlschläge</td></tr><tr><td>AC10</td><td>1</td><td><code>tools/tests/test_make_targets.py</code> („test_make_help_has_exactly_one_line_per_owner_stack_target“, „test_dry_run_of_each_owner_stack_target_exits_0“)</td><td>✓ 11 Fehlschläge (6 fehlende help-Zeilen, 5 × „No rule to make target“)</td></tr><tr><td>AC10, Trockenlauf <code>secrets-init</code> („[Code-Auszug entfernt] zeigt, was angelegt würde, legt nichts an und endet mit 0.“)</td><td>Owner</td><td><code>tests/acceptance/owner/26/owner-stack.feature</code> (@ac-10)</td><td>– (Owner-Fall)</td></tr><tr><td>AC11 („<code>up</code> starts the owner's stack under the owner's Compose project and returns once every service is healthy. The edge then answers the detection service's health route.“), Teil Edge</td><td>Abnahme</td><td><code>tests/acceptance/features/26/owner-stack.feature</code> (@ac-11, „Once every service is healthy, the edge answers the health route of the detection service“, [Code-Auszug entfernt], Urteil aus <code>report.json</code>)</td><td>– (Abnahmefall)</td></tr><tr><td>AC11 bis AC15: <code>up</code> (AC11 wie oben), <code>dev</code>/<code>stop</code>/<code>restart</code>/<code>down</code> (AC12: „<code>dev</code> starts the same stack with the detection service built from the Dockerfile's dev stage. <code>stop</code> stops the stack without removing containers or volumes, <code>restart</code> brings it back healthy, and <code>down</code> removes it.“), fehlendes Geheimnis (AC13: „… <code>up</code> and <code>dev</code> refuse with a message that names the missing secret by name (never a value) and points to [Code-Auszug entfernt]. No container is started.“), 0700/0600 (AC14: „<code>secrets-init</code> creates each missing internal secret as its own file with a random value … (directory 0700, files 0600).“), nie überschreiben (AC15: „<code>secrets-init</code> leaves an existing secret file unchanged and says so.“)</td><td>Owner</td><td><code>tests/acceptance/owner/26/owner-stack.feature</code> (@ac-11 bis @ac-15)</td><td>– (Owner-Fälle, deine Ausgabe an Tor 2)</td></tr><tr><td>Kanarienvogel („The edge serves the token and cost counters of the detection service“)</td><td>Abnahme</td><td><code>tests/acceptance/canaries/26.json</code> (der Richter muss „passt nicht“ erkennen)</td><td>–</td></tr><tr><td>Verdrahtung RETRIES → Cucumber → <code>flaky.txt</code> (<code>verify.2</code>, nicht eingefroren)</td><td>3</td><td>temporäres Szenario, Ausgabe unter „So habe ich geprüft“</td><td>–</td></tr></tbody></table></div>
+<p>Rotläufe beider Dateien auf task/26-1 als Ersatzbasis, Richtlinie F1 Option b (Manifest: „manual red runs, recorded by the main session; the test designer only checked the reasons“; sha256 im Manifest, normalisiert). Die Neuaufnahme auf <code>main</code> steht noch aus: Task 1 ist mit #135 gemergt, das Manifest nennt als Basis weiter „task/26-1 (local stand-in for main after #25 and task 1) plus the frozen task-2 files; re-recorded on main after task 1 is merged“. Lücken der eingefrorenen Tests für den Testdesigner (nicht dieser PR), in #44 als N11 („[Code-Auszug entfernt] in <code>test_make_targets.py</code> und eine gemischte Fixture für <code>flaky.test.ts</code>“): <code>test_make_targets.py</code> prüft nicht, dass [Code-Auszug entfernt] bei Cucumber ankommt (das zeigt nur <code>verify.2</code>); <code>flaky.test.ts</code> hat kein gemischtes Fixture (ein wackliges und ein dauerhaft scheiterndes Szenario im selben Lauf).</p>
+</details>
+<p><em>[Abschnitte entfernt: Arbeitsdetails, Code-Rundgang]</em></p>
+</article>
+<div class="pager"><a href="152-recompute-measured-runs-with-the-48-matching-no.html">← #152 chore(evals): recompute measured runs with the #4…</a><a href="154-build-turns-from-final-segments-with-end-reasons.html">#154 feat(detection): build Turns from final Segments,… →</a></div>
+<footer>Geschrieben von der Hauptsession des Agenten (Claude Code) für den Owner, Marco Minervini. <a href="index.html">Übersicht aller Pull Requests</a>.</footer>
+</div>
+</body>
+</html>

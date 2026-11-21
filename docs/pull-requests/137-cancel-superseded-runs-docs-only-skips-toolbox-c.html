@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Review-Leitfaden zu Pull Request #137 des privaten Projekts live-factchecker-v2.">
+<title>PR #137 · ci(ci): cancel superseded runs, docs-only skips, toolbox ca…</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#f4f6f7; --fg:#1d3d5c; --muted:#4d6479; --panel:#ffffff; --line:#c7cfd6; --soft:#e8edf0;
+  --ok2:#0e7876; --warn:#a8580f; --ok:#2b7a3b; --bad:#b4271f; --rec:#e3f1ef; --link:#0b5f8a;
+  --font-display:'Archivo',system-ui,sans-serif;
+  --font-body:'Atkinson Hyperlegible',system-ui,sans-serif;
+  --font-mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#12171b; --fg:#e4e8eb; --muted:#a6b1bb; --panel:#1a2026; --line:#3a444d; --soft:#232b32;
+    --ok2:#4fc3c0; --warn:#e5a35b; --ok:#72cf80; --bad:#f08a81; --rec:#16302e; --link:#7cc4ec; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#12171b; --fg:#e4e8eb; --muted:#a6b1bb; --panel:#1a2026; --line:#3a444d; --soft:#232b32;
+  --ok2:#4fc3c0; --warn:#e5a35b; --ok:#72cf80; --bad:#f08a81; --rec:#16302e; --link:#7cc4ec; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--fg);font-family:var(--font-body);font-size:16px;line-height:1.55;margin:0;overflow-wrap:break-word}
+.wrap{max-width:900px;margin:0 auto;padding:20px 16px 64px}
+a{color:var(--link)}
+a:focus-visible{outline:2px solid var(--ok2);outline-offset:2px}
+.top{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;font-family:var(--font-mono);font-size:12px;margin-bottom:18px}
+.top a{text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:4px 12px;color:var(--muted);display:inline-block}
+.top a:hover{color:var(--fg);border-color:var(--fg)}
+.top nav{display:flex;gap:8px;flex-wrap:wrap}
+.eyebrow{font-family:var(--font-mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+h1{font-family:var(--font-display);font-weight:700;font-size:clamp(24px,5vw,36px);line-height:1.15;margin:6px 0 12px;text-wrap:balance}
+h2{font-family:var(--font-display);font-weight:600;font-size:22px;margin:36px 0 10px;text-wrap:balance;border-bottom:1px solid var(--line);padding-bottom:6px}
+h3{font-family:var(--font-display);font-weight:600;font-size:18px;margin:26px 0 8px}
+h4,h5,h6{font-family:var(--font-display);font-weight:600;font-size:16px;margin:20px 0 6px}
+p{margin:0 0 12px}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}
+.tag{display:inline-block;font-family:var(--font-mono);font-size:12px;padding:2px 9px;border-radius:999px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.tag.ok{color:var(--ok);border-color:var(--ok)} .tag.bad{color:var(--bad);border-color:var(--bad)} .tag.warn{color:var(--warn);border-color:var(--warn)}
+.tag .add{color:var(--ok)} .tag .del{color:var(--bad)}
+.note{font-size:14px;color:var(--muted);background:var(--panel);border:1px dashed var(--line);border-radius:8px;padding:10px 14px;margin:14px 0 24px}
+.title-en{font-family:var(--font-mono);font-size:13px;color:var(--muted);margin:0 0 8px;overflow-wrap:anywhere}
+article{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px 16px}
+@media (min-width:640px){article{padding:24px 28px}}
+article > :first-child{margin-top:0}
+code{font-family:var(--font-mono);font-size:.86em;background:var(--soft);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.sketch{margin:12px 0 16px;overflow-x:auto;background:var(--soft);border:1px solid var(--line);border-radius:8px}
+.sketch pre{margin:0;padding:12px 14px;font-family:var(--font-mono);font-size:12.5px;line-height:1.45;white-space:pre}
+.sketch code{background:none;padding:0;font-size:inherit;overflow-wrap:normal}
+blockquote{margin:0 0 16px;padding:10px 14px;border-left:4px solid var(--ok2);background:var(--rec);border-radius:0 8px 8px 0}
+blockquote p:last-child{margin-bottom:0}
+ul,ol{padding-left:22px;margin:0 0 12px}
+li{margin:4px 0}
+li > ul, li > ol{margin:4px 0 4px}
+li.task{list-style:none;margin-left:-20px}
+li.task input{margin:0 6px 0 0;vertical-align:-1px;accent-color:var(--ok2)}
+.tbl{overflow-x:auto;margin:12px 0 16px;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+th{font-family:var(--font-display);font-weight:600;font-size:12.5px;letter-spacing:.03em;text-transform:uppercase;color:var(--muted);background:var(--soft)}
+td{min-width:7ch}
+details{border:1px solid var(--line);border-radius:8px;padding:0 14px;margin:14px 0;background:var(--bg)}
+details[open]{padding-bottom:6px}
+summary{cursor:pointer;padding:10px 0;font-family:var(--font-display);font-weight:600}
+summary b{font-weight:700}
+summary code{font-weight:400}
+hr{border:0;border-top:1px solid var(--line);margin:24px 0}
+em{color:var(--muted)}
+footer{margin-top:28px;font-size:14px;color:var(--muted)}
+.pager{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:24px;font-family:var(--font-mono);font-size:13px}
+.pager a{text-decoration:none;border:1px solid var(--line);border-radius:8px;padding:8px 12px;max-width:100%;color:var(--fg);background:var(--panel)}
+.pager a:hover{border-color:var(--fg)}
+/* index */
+.lead{font-size:17px;max-width:70ch}
+.en{font-size:15px;color:var(--muted);border-left:3px solid var(--ok2);padding:2px 0 2px 12px;margin:10px 0 18px;max-width:72ch}
+.stats{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 20px}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.filters button{font:inherit;font-family:var(--font-mono);font-size:12px;border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:999px;padding:6px 12px;cursor:pointer;min-height:32px}
+.filters button[aria-pressed="true"]{color:var(--fg);border-color:var(--fg)}
+ol.prs{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+ol.prs li{margin:0}
+ol.prs a.card{display:block;text-decoration:none;color:inherit;background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--ok2);border-radius:8px;padding:12px 14px}
+ol.prs a.card:hover,ol.prs a.card:focus-visible{border-color:var(--fg);outline:none}
+ol.prs li[data-state="CLOSED"] a.card{border-left-color:var(--bad)}
+ol.prs li[data-state="OPEN"] a.card{border-left-color:var(--warn)}
+.card .n{font-family:var(--font-mono);font-size:12px;color:var(--muted)}
+.card .t{font-family:var(--font-display);font-weight:600;font-size:16px;line-height:1.3;margin:2px 0 6px;overflow-wrap:anywhere}
+.card .meta{margin:0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="top"><a href="index.html">← Alle Pull Requests</a><nav>
+<a href="136-segment-contract-schemaversion-1-in-zod-with-a-g.html" title="feat(contracts): segment contract, schemaVersion 1, in Zod with a generated JSON Schema">← #136</a>
+<a href="138-references-are-quoted-next-to-their-number-never.html" title="docs(process): references are quoted next to their number, never bare">#138 →</a>
+<a href="137-cancel-superseded-runs-docs-only-skips-toolbox-c.md">Markdown</a></nav></div>
+<header>
+<div class="eyebrow">Pull Request #137 · live-factchecker-v2 (privat)</div>
+<h1>ci(ci): cancel superseded runs, docs-only skips, toolbox cache, quiet nights, make ci-local</h1>
+<div class="meta"><span class="tag ok">Gemergt</span><span class="tag">gemergt am 3. November 2026</span><span class="tag"><span class="add">+1.027</span> / <span class="del">−50</span></span><span class="tag">17 Dateien</span><span class="tag">task/68-1</span></div>
+<p class="note">Beschreibung eines Pull Requests aus dem privaten Projekt, veröffentlicht mit Schwärzungen: Code-Auszüge, Befehle, interne Arbeitsnotizen, Golden-Set-Inhalte und Links ins private Repository sind entfernt und als <em>[…entfernt]</em> markiert. Verweise wie #27 meinen Issues und Pull Requests des privaten Repositorys.</p>
+</header>
+<article>
+<blockquote><p><strong>Merge-Gefahr:</strong> Risiko <strong>hoch</strong> · <strong>nicht revertibel</strong> (Änderung an CI-Gates; nach der Herleitung der Vorlage zählt CI als nicht revertibel (<code>.github/pull_request_template.md</code>: „nicht revertibel = Verträge/Schema, Migration oder Datenverlust, Secrets/Security, CI/Branch-Schutz, nach außen sichtbares Verhalten“). Das Ticket nennt die Änderung revertibel (#68 (privates Repo), Risk: „Revertibility: revertible“), weil ein Revert der Dateien die alten Läufe zurückbringt. [Kontodetail entfernt]<br>
+<strong>Empfohlene Review-Tiefe:</strong> gezielt die genannten Stellen (die Pfadregel in <code>scripts/ci/affected.ts</code> Zeile für Zeile)</p></blockquote>
+<p>[Kontodetail entfernt]</p>
+<p><em>[Abschnitt entfernt: Arbeitsdetails]</em></p>
+<h3>Für Marco: Review-Leitfaden</h3>
+<p>[Kontodetail entfernt] Ein neuer Push bricht den laufenden Lauf seines PR ab. Ein reiner Doku-PR überspringt Image-Build und Stufen 3/4 per Job-Bedingung, sodass [Code-Auszug entfernt] trotzdem grün melden. Die Toolbox kommt aus dem Buildx-Cache, und ein Nachtlauf ohne Änderung an main macht nur den Trivy-Vollscan. Dazu kommt <code>make ci-local</code>, das die Pflicht-Checks vor dem Push lokal laufen lässt. Geschätzt, nicht gemessen: ein Code-PR mit überholten Läufen braucht etwa 57 % weniger, ein Doku-PR etwa 35 % weniger je Push, eine ruhige Nacht nur noch wenige Minuten statt etwa 33. Gemessen wird in der ersten Woche nach dem Reset mit [Code-Auszug entfernt].</p>
+<p><em>[Code-Auszug entfernt]</em></p>
+<p><em>[Abschnitt entfernt: Code-Rundgang]</em></p>
+<p><strong>Deine Entscheidungen:</strong></p>
+<ul><li class="task"><input type="checkbox" disabled> <strong>1. Abweichung von AC4: Der Trivy-Vollscan läuft jede Nacht, auch wenn main unverändert ist.</strong> Empfehlung: <strong>freigeben</strong>.</li><li class="task"><input type="checkbox" disabled> <strong>2. Abweichungen, die strenger sind als AC2.</strong> Empfehlung: <strong>freigeben</strong>.</li><li class="task"><input type="checkbox" disabled> <strong>3. Dependabot bumpt nur <code>pr.yml</code> und die anderen Workflows, nicht <code>scripts/ci/local.sh</code>.</strong> Empfehlung: <strong>so lassen</strong>.</li><li class="task"><input type="checkbox" disabled> <strong>4. <code>main.yml</code> verwirft bei drei schnellen Merges den wartenden Lauf.</strong> Empfehlung: <strong>so lassen</strong>.</li><li class="task"><input type="checkbox" disabled> <strong>5. Der nächtliche <code>scan</code> kann private GHCR-Images vermutlich nicht ziehen</strong> Empfehlung: <strong>Folgearbeit in #44</strong> (dort schon als [Nachtrag aus #68](<a href="https://github" rel="noopener">https://github</a>.</li><li class="task"><input type="checkbox" disabled> [Sicherheitsdetail entfernt]</li></ul>
+<p><strong>Abweichungen vom Ticket:</strong></p>
+<ul><li>AC4 („<code>nightly.yml</code> läuft nur, wenn <code>main</code> sich seit dem letzten grünen Nachtlauf geändert hat.“): Der Trivy-Vollscan läuft jede Nacht (Entscheidung 1 oben: „Der Trivy-Vollscan läuft jede Nacht, auch wenn main unverändert ist.“).</li><li>AC2 („Ein PR, der nur Doku ändert (<code>docs/**</code>, <code>*.md</code>, <code>.claude/**</code> außer Hooks und Skills mit Code), startet keine Stack-Tests (Stufen 3 und 4) und keinen Image-Build.“): Die Regel ist strenger als der Ticket-Text (Entscheidung 2 oben: „Abweichungen, die strenger sind als AC2“).</li><li>[Kontodetail entfernt] Erst der erste 2a-Lauf auf dem Branch zeigt, ob die apt- und pnpm-Schritte [Code-Auszug entfernt] sind. Den Lauf verlinke ich hier, bevor der PR auf „ready“ geht; bis dahin bleibt er Draft. Der Stack-Cache in <code>stack-tests.yml</code> wirkt erst zusammen mit dem <code>stack-client</code> aus #25 Task 3 („Edge, image and stage 3; acceptance runner; reference workspace“).</li><li>AC6 („<code>make ci-local</code> führt lokal in der Toolbox dieselben Pflicht-Checks aus wie CI“): <code>ci-local</code> führt alle im Ticket genannten Checks aus. Zusätzlich nennt es die Checks, die nur in CI laufen (Fallow, Image-Build mit Trivy, PR-Titel, Sonar, Stufe 2b ohne Browser in der Toolbox).</li><li>Zusätzlich, aus der Review: BuildKit per Digest gepinnt, <code>tools/check_ci_pins.py</code> als neuer Repository-Check (Entscheidungen 3 und 1 oben: „Dependabot bumpt nur <code>pr.yml</code> und die anderen Workflows, nicht <code>scripts/ci/local.sh</code>.“ und „Der Trivy-Vollscan läuft jede Nacht, auch wenn main unverändert ist.“). W3 und W4 der Architektur-Review [Quelle nicht gefunden] sind nach #44 („Nacharbeiten aus dem Architektur-Review von T1 Aufgabe 1 (#40)“) verschoben.</li><li>[Sicherheitsdetail entfernt]</li><li>Beim Rebase nach #25 Task 3 („Edge, image and stage 3; acceptance runner; reference workspace“) erledigt (Reviewer W7: „Fremd-Image-Scan nachts nur im Rohlog“; Fix laut Review: „Beim Rebase von task/68-1 dieselbe Tabelle samt Artefakt auch für <code>scan-third-party</code>.“): Der Nachtlauf-Job <code>scan-third-party</code> aus #25 Task 3 hat keine Zusammenfassung und kein Artefakt wie <code>scan</code> (Entscheidung 1 oben: „Der Trivy-Vollscan läuft jede Nacht, auch wenn main unverändert ist.“) und endet immer mit Exit 0, sein Ergebnis steht nur im Rohlog. Er hat seit dem Rebase am 2026-11-02 dieselbe Tabelle in der Job-Zusammenfassung und dasselbe Artefakt. Auf diesem Branch gibt es den Job erst nach dem Rebase; ohne Actions ist die Änderung nur mit actionlint und Prettier prüfbar.</li></ul>
+<p><em>[Abschnitte entfernt: Arbeitsdetails, Code-Rundgang]</em></p>
+<details><summary><b>Belegt durch</b></summary>
+<div class="tbl"><table><thead><tr><th>Kriterium</th><th>Stufe</th><th>Test</th><th>Rot auf Basis</th></tr></thead><tbody><tr><td>AC1 concurrency, main nie abgebrochen</td><td>–</td><td>keiner; actionlint und Review. Beleg folgt mit dem ersten abgebrochenen PR-Lauf nach dem Push</td><td>–</td></tr><tr><td>AC2 Doku-PR ohne Stack-Tests und Image-Build</td><td>1</td><td><code>scripts/ci/affected-docs-only.test.ts</code></td><td>✓ (Commit 8a0c2273: <code>docsOnly</code> war noch keine Funktion)</td></tr><tr><td>AC2 Umbenennung Code → <code>docs/</code></td><td>1</td><td><code>scripts/ci/affected-changed-since.test.ts</code> („lists the source and the target of a rename from services/ to docs/“, „keeps the docs-only flag false for code renamed under docs/“, Löschung, äußeres [Code-Auszug entfernt], Ref als Option)</td><td>– (mit dem Fix 3c1541fb nachgezogen, nicht eingefroren)</td></tr><tr><td>AC3 Toolbox-Cache</td><td>2a</td><td>erster 2a-Lauf auf GitHub ([Code-Auszug entfernt] bei apt/pnpm); Link folgt vor „ready“</td><td>–</td></tr><tr><td>AC4 Nachtlauf nur bei Änderung, Sonntag voll</td><td>–</td><td>keiner; Review. Abweichung: Trivy jede Nacht</td><td>–</td></tr><tr><td>AC5 enge Timeouts</td><td>–</td><td>actionlint; jeder Job höchstens 15 min, <code>mutation</code> 60 min (vorher 120)</td><td>–</td></tr><tr><td>AC6 <code>make ci-local</code></td><td>lokal</td><td>Lauf an cce93b50: 0 von 25 Checks rot, 128 s; Arbeitsbaum ungleich HEAD → Exit 2; Signalprobe TERM → 143, INT → 130, Stack, Netz, <code>.secrets/lfc-68-1</code> und Temp-Ordner weg</td><td>–</td></tr><tr><td>AC6 gleiche Pins in Workflows und ci-local</td><td>1</td><td><code>tools/tests/test_check_ci_pins.py</code> (14 Tests, darunter „this repository agrees“)</td><td>– (nicht eingefroren)</td></tr></tbody></table></div>
+</details>
+<p><em>[Abschnitte entfernt: Arbeitsdetails, Code-Rundgang]</em></p>
+</article>
+<div class="pager"><a href="136-segment-contract-schemaversion-1-in-zod-with-a-g.html">← #136 feat(contracts): segment contract, schemaVersion …</a><a href="138-references-are-quoted-next-to-their-number-never.html">#138 docs(process): references are quoted next to thei… →</a></div>
+<footer>Geschrieben von der Hauptsession des Agenten (Claude Code) für den Owner, Marco Minervini. <a href="index.html">Übersicht aller Pull Requests</a>.</footer>
+</div>
+</body>
+</html>

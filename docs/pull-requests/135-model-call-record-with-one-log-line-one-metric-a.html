@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Review-Leitfaden zu Pull Request #135 des privaten Projekts live-factchecker-v2.">
+<title>PR #135 · feat(service-kit): model call record with one log line, one…</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#f4f6f7; --fg:#1d3d5c; --muted:#4d6479; --panel:#ffffff; --line:#c7cfd6; --soft:#e8edf0;
+  --ok2:#0e7876; --warn:#a8580f; --ok:#2b7a3b; --bad:#b4271f; --rec:#e3f1ef; --link:#0b5f8a;
+  --font-display:'Archivo',system-ui,sans-serif;
+  --font-body:'Atkinson Hyperlegible',system-ui,sans-serif;
+  --font-mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#12171b; --fg:#e4e8eb; --muted:#a6b1bb; --panel:#1a2026; --line:#3a444d; --soft:#232b32;
+    --ok2:#4fc3c0; --warn:#e5a35b; --ok:#72cf80; --bad:#f08a81; --rec:#16302e; --link:#7cc4ec; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#12171b; --fg:#e4e8eb; --muted:#a6b1bb; --panel:#1a2026; --line:#3a444d; --soft:#232b32;
+  --ok2:#4fc3c0; --warn:#e5a35b; --ok:#72cf80; --bad:#f08a81; --rec:#16302e; --link:#7cc4ec; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--fg);font-family:var(--font-body);font-size:16px;line-height:1.55;margin:0;overflow-wrap:break-word}
+.wrap{max-width:900px;margin:0 auto;padding:20px 16px 64px}
+a{color:var(--link)}
+a:focus-visible{outline:2px solid var(--ok2);outline-offset:2px}
+.top{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;font-family:var(--font-mono);font-size:12px;margin-bottom:18px}
+.top a{text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:4px 12px;color:var(--muted);display:inline-block}
+.top a:hover{color:var(--fg);border-color:var(--fg)}
+.top nav{display:flex;gap:8px;flex-wrap:wrap}
+.eyebrow{font-family:var(--font-mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+h1{font-family:var(--font-display);font-weight:700;font-size:clamp(24px,5vw,36px);line-height:1.15;margin:6px 0 12px;text-wrap:balance}
+h2{font-family:var(--font-display);font-weight:600;font-size:22px;margin:36px 0 10px;text-wrap:balance;border-bottom:1px solid var(--line);padding-bottom:6px}
+h3{font-family:var(--font-display);font-weight:600;font-size:18px;margin:26px 0 8px}
+h4,h5,h6{font-family:var(--font-display);font-weight:600;font-size:16px;margin:20px 0 6px}
+p{margin:0 0 12px}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}
+.tag{display:inline-block;font-family:var(--font-mono);font-size:12px;padding:2px 9px;border-radius:999px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.tag.ok{color:var(--ok);border-color:var(--ok)} .tag.bad{color:var(--bad);border-color:var(--bad)} .tag.warn{color:var(--warn);border-color:var(--warn)}
+.tag .add{color:var(--ok)} .tag .del{color:var(--bad)}
+.note{font-size:14px;color:var(--muted);background:var(--panel);border:1px dashed var(--line);border-radius:8px;padding:10px 14px;margin:14px 0 24px}
+.title-en{font-family:var(--font-mono);font-size:13px;color:var(--muted);margin:0 0 8px;overflow-wrap:anywhere}
+article{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px 16px}
+@media (min-width:640px){article{padding:24px 28px}}
+article > :first-child{margin-top:0}
+code{font-family:var(--font-mono);font-size:.86em;background:var(--soft);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.sketch{margin:12px 0 16px;overflow-x:auto;background:var(--soft);border:1px solid var(--line);border-radius:8px}
+.sketch pre{margin:0;padding:12px 14px;font-family:var(--font-mono);font-size:12.5px;line-height:1.45;white-space:pre}
+.sketch code{background:none;padding:0;font-size:inherit;overflow-wrap:normal}
+blockquote{margin:0 0 16px;padding:10px 14px;border-left:4px solid var(--ok2);background:var(--rec);border-radius:0 8px 8px 0}
+blockquote p:last-child{margin-bottom:0}
+ul,ol{padding-left:22px;margin:0 0 12px}
+li{margin:4px 0}
+li > ul, li > ol{margin:4px 0 4px}
+li.task{list-style:none;margin-left:-20px}
+li.task input{margin:0 6px 0 0;vertical-align:-1px;accent-color:var(--ok2)}
+.tbl{overflow-x:auto;margin:12px 0 16px;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+th{font-family:var(--font-display);font-weight:600;font-size:12.5px;letter-spacing:.03em;text-transform:uppercase;color:var(--muted);background:var(--soft)}
+td{min-width:7ch}
+details{border:1px solid var(--line);border-radius:8px;padding:0 14px;margin:14px 0;background:var(--bg)}
+details[open]{padding-bottom:6px}
+summary{cursor:pointer;padding:10px 0;font-family:var(--font-display);font-weight:600}
+summary b{font-weight:700}
+summary code{font-weight:400}
+hr{border:0;border-top:1px solid var(--line);margin:24px 0}
+em{color:var(--muted)}
+footer{margin-top:28px;font-size:14px;color:var(--muted)}
+.pager{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:24px;font-family:var(--font-mono);font-size:13px}
+.pager a{text-decoration:none;border:1px solid var(--line);border-radius:8px;padding:8px 12px;max-width:100%;color:var(--fg);background:var(--panel)}
+.pager a:hover{border-color:var(--fg)}
+/* index */
+.lead{font-size:17px;max-width:70ch}
+.en{font-size:15px;color:var(--muted);border-left:3px solid var(--ok2);padding:2px 0 2px 12px;margin:10px 0 18px;max-width:72ch}
+.stats{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 20px}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.filters button{font:inherit;font-family:var(--font-mono);font-size:12px;border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:999px;padding:6px 12px;cursor:pointer;min-height:32px}
+.filters button[aria-pressed="true"]{color:var(--fg);border-color:var(--fg)}
+ol.prs{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+ol.prs li{margin:0}
+ol.prs a.card{display:block;text-decoration:none;color:inherit;background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--ok2);border-radius:8px;padding:12px 14px}
+ol.prs a.card:hover,ol.prs a.card:focus-visible{border-color:var(--fg);outline:none}
+ol.prs li[data-state="CLOSED"] a.card{border-left-color:var(--bad)}
+ol.prs li[data-state="OPEN"] a.card{border-left-color:var(--warn)}
+.card .n{font-family:var(--font-mono);font-size:12px;color:var(--muted)}
+.card .t{font-family:var(--font-display);font-weight:600;font-size:16px;line-height:1.3;margin:2px 0 6px;overflow-wrap:anywhere}
+.card .meta{margin:0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="top"><a href="index.html">← Alle Pull Requests</a><nav>
+<a href="131-detection-image-behind-the-caddy-edge-stage-3-vi.html" title="feat(platform): detection image behind the Caddy edge, stage 3 via edge, acceptance runner">← #131</a>
+<a href="136-segment-contract-schemaversion-1-in-zod-with-a-g.html" title="feat(contracts): segment contract, schemaVersion 1, in Zod with a generated JSON Schema">#136 →</a>
+<a href="135-model-call-record-with-one-log-line-one-metric-a.md">Markdown</a></nav></div>
+<header>
+<div class="eyebrow">Pull Request #135 · live-factchecker-v2 (privat)</div>
+<h1>feat(service-kit): model call record with one log line, one metric and the Session counter</h1>
+<div class="meta"><span class="tag ok">Gemergt</span><span class="tag">gemergt am 3. November 2026</span><span class="tag"><span class="add">+1.902</span> / <span class="del">−26</span></span><span class="tag">13 Dateien</span><span class="tag">task/26-1</span></div>
+<p class="note">Beschreibung eines Pull Requests aus dem privaten Projekt, veröffentlicht mit Schwärzungen: Code-Auszüge, Befehle, interne Arbeitsnotizen, Golden-Set-Inhalte und Links ins private Repository sind entfernt und als <em>[…entfernt]</em> markiert. Verweise wie #27 meinen Issues und Pull Requests des privaten Repositorys.</p>
+</header>
+<article>
+<blockquote><p><strong>Merge-Gefahr:</strong> Risiko <strong>hoch</strong> · <strong>nicht revertibel</strong> (Security nach der Herleitung der PR-Vorlage, <code>.github/pull_request_template.md</code>: „nicht revertibel = Verträge/Schema, Migration oder Datenverlust, Secrets/Security, CI/Branch-Schutz, nach außen sichtbares Verhalten“ und „hoch = nicht revertibel oder Wirkradius System“: <code>nosemgrep</code> in <code>logger.ts</code> und der Eintrag für den eingefrorenen <code>model-call.test.ts</code> in <code>.semgrepignore</code>, Entscheidung 5 unten („Zwei Scanner-Ausnahmen bestätigen?“); Kette: #27 (privates Repo) Task 3 („Session store and Segment routes in the detection service“) und #28 (privates Repo) Task 2 („Tick plan and skip rule“) nutzen die neue Feldart <code>label</code> für <code>segmentId</code> und <code>turnId</code> und <code>durationMs</code> als <code>count</code>, ein Revert nach deren Merge scheitert am Typecheck. Das Format selbst bleibt internes stdout-Format ohne Vertrag in <code>packages/contracts</code>, T7 (#33 (privates Repo), „Model adapter: Anthropic API behind the model port for Claim Extractor, Topic Extractor, Resolver and Verifier“) friert es erst an seinem Tor 1 ein (Ticket #26, „Contracts“: „It is frozen for T7 at T7's gate 1.“). Einstufung am 2026-10-30 vom Gesamtreview angehoben (Reviewer B1: „Merge-Gefahr in drei Entwürfen zu niedrig eingestuft“), vorher mittel/revertibel) · Wirkradius: <strong>dienstübergreifend</strong> (<code>@lfc/service-kit</code> startet jeden Dienst; der Logger nimmt <code>durationMs</code> jetzt nur noch als ganze Zahl) · Nutzen: <strong>hoch</strong> (Betriebsminimum von Inkrement 1: jeder Modellaufruf mit Tokens und Kosten, Laufsumme je Session vor dem Kontingent)<br>
+<strong>Empfohlene Review-Tiefe:</strong> gezielt die genannten Stellen</p></blockquote>
+<p><strong>Ticket:</strong> #26 (privates Repo) („T1b: Operations minimum: model call record with Session counter, retry and flaky list, owner stack targets“) · <strong>Task:</strong> 1 von 2 · <strong>Urteile:</strong> entfällt für Task 1 (AC1 bis AC4 liegen auf Stufe 1, kein Abnahmefall: AC1 „… writes exactly one log line with the event name for a model call … The call also emits exactly one metric with the same tokens and cost“, AC2 „After several model calls for the same Session, the Session counter returns the sum of their tokens and cost.“, AC3 „A record that carries a field outside the fixed list … is refused with an error that names the field.“, AC4 „A record with a missing Session id, a negative or non-integer token count, or a negative or non-finite cost is refused with an error.“; AC11 („<code>up</code> starts the owner's stack under the owner's Compose project and returns once every service is healthy.“) und der Kanarienvogel <code>tests/acceptance/canaries/26.json</code> gehören zu Task 2)</p>
+<p><em>[Abschnitt entfernt: Arbeitsdetails]</em></p>
+<h3>Für Marco: Review-Leitfaden</h3>
+<p><strong>Was und warum</strong> Jeder Modellaufruf wird jetzt über <code>createModelCallRecorder</code> genau einmal als Logzeile <code>model.called</code> und einmal als Metrikzeile <code>model.call</code> auf stdout geschrieben und zur Laufsumme seiner Session addiert; T7 (#33 (privates Repo), Modelladapter; Ticket #26: „T7 only fills in the real values.“) liefert später nur noch die echten Werte. Der Datensatz hat eine geschlossene Feldliste: ein fremdes Feld (Prompt, Modellantwort, Claim, Name), ein fehlendes Feld oder ein ungültiger Wert wird mit einem Fehler abgewiesen, bevor etwas geschrieben oder gezählt wird. Dafür nimmt die geschlossene Feldliste des Loggers die Felder eines Modellaufrufs auf, und <code>durationMs</code> wird eine ganze Zahl.</p>
+<p><em>[Code-Auszug entfernt]</em></p>
+<p><em>[Abschnitt entfernt: Code-Rundgang]</em></p>
+<p><strong>Deine Entscheidungen:</strong></p>
+<ul><li class="task"><input type="checkbox" disabled checked> <strong>1. Überlebender Mutant M3 akzeptieren?</strong> Empfehlung: akzeptieren, eine exakte Gleichheit auf Gleitkommasummen wäre ein brüchiger Test, und Rundung gehört, wenn überhaupt, zu den Kosten von T7 (#33, Modelladapter).</li><li class="task"><input type="checkbox" disabled checked> <strong>2. Glossar-Eintrag „Model call“ in <code>CONTEXT.md</code> bestätigen?</strong> Empfehlung: bestätigen; die Rollen stehen als Beispiele, nicht als geschlossene Liste.</li><li class="task"><input type="checkbox" disabled checked> <strong>3. Erweiterten Feldsatz in <code>.claude/rules/platform.md</code> bestätigen?</strong> Empfehlung: bestätigen, sonst widerspricht die Regel dem Code und dem README-Vertrag.</li><li class="task"><input type="checkbox" disabled checked> <strong>4. Zähler im Prozessspeicher, der nie eine Session vergisst, für Inkrement 1 akzeptieren?</strong> Empfehlung: akzeptieren; Folgeticket „Session-Zähler in den Session-Zustand“ (asynchrone <code>totals</code>) ist notiert.</li><li class="task"><input type="checkbox" disabled checked> <strong>5. Zwei Scanner-Ausnahmen bestätigen (Rebase-Probe 2026-10-30, <code>a8be189c</code>)?</strong> Empfehlung: beide bestätigen.</li></ul>
+<p><strong>Abweichungen vom Ticket:</strong></p>
+<ul><li><code>.claude/rules/platform.md</code>: Feldsatz additiv erweitert, obwohl das Ticket „stays as it is“ sagt („Log line format: the field set fixed by <code>.claude/rules/platform.md</code> stays as it is.“; Entscheidung 3, erweiterter Feldsatz).</li><li><code>CONTEXT.md</code>: Eintrag „Model call“ ergänzt, im Ticket nur unter Annahmen („Glossary: Task 1's PR adds "Model call" … to <code>CONTEXT.md</code>“; Entscheidung 2, Glossar-Eintrag).</li><li>Tor-1-Nachtrag vom 2026-10-29 (privates Repo) („Ergänzende eingefrorene Tests <code>packages/service-kit/src/model-call.metric.test.ts</code>: Metrik über zwei Aufrufe (Einzelwerte, Summe = <code>totals</code>), exakter Schlüsselsatz von Metrik und Labels, fehlende Pflichtfelder …“): neue eingefrorene Datei <code>model-call.metric.test.ts</code> (63 Fälle), weil die Tests von Tor 1 die Metrik über mehrere Aufrufe und fehlende Pflichtfelder nicht festhielten.</li><li>[Kontodetail entfernt] Die Commit-Hashes in diesem Text sind die nach dem Rebase auf <code>main</code> 22f938f9 am 2026-11-02.</li></ul>
+<p><em>[Abschnitt entfernt: Code-Rundgang]</em></p>
+<details><summary><b>Belegt durch</b></summary>
+<div class="tbl"><table><thead><tr><th>Kriterium</th><th>Stufe</th><th>Test</th><th>Rot auf Basis</th></tr></thead><tbody><tr><td>AC1 eine Logzeile, eine Metrik je Aufruf</td><td>1</td><td><code>packages/service-kit/src/model-call.test.ts</code> („record: one log line and one metric per model call (AC1)“, 9 Fälle, davon eine fast-check-Eigenschaft)</td><td>✓ fehlendes Modul <code>./model-call.ts</code></td></tr><tr><td>AC1 exakte Schlüsselsätze von Logzeile, Metrik, Labels und Werten</td><td>1</td><td><code>packages/service-kit/src/model-call.metric.test.ts</code> („line shape: exact key sets (AC1, README contract)“)</td><td>✓ fehlendes Modul <code>./model-call.ts</code></td></tr><tr><td>AC1, AC2 Metrik je Aufruf nur mit eigenen Werten, Summe der Metriken = <code>totals</code></td><td>1</td><td><code>model-call.metric.test.ts</code> („metric values: each call on its own, summing to the Session totals“, fast-check)</td><td>✓ fehlendes Modul</td></tr><tr><td>AC2 Session-Zähler: Summe, zwei Sessions getrennt</td><td>1</td><td><code>model-call.test.ts</code> („totals: the Session counter (AC2)“, fast-check für die Summe)</td><td>✓ fehlendes Modul</td></tr><tr><td>AC2 Zählen vor dem Schreiben, Option <code>counter</code></td><td>1</td><td><code>model-call.metric.test.ts</code> („record: counted before written, fail-closed“, „counter option: where the totals live“)</td><td>✓ fehlendes Modul</td></tr><tr><td>AC3 Feld außerhalb der Liste abgewiesen, Wert nie im Fehler</td><td>1</td><td><code>model-call.test.ts</code> („record: a field outside the fixed list is refused (AC3)“, fast-check)</td><td>✓ fehlendes Modul</td></tr><tr><td>AC3 nur einfache Objekte, einmal gelesen; Nicht-Bezeichner und Symbole nicht wiederholt</td><td>1</td><td><code>model-call.metric.test.ts</code> („record: only a plain object is taken, and it is read once“, „record: a field name that is not an identifier is not echoed“)</td><td>✓ fehlendes Modul</td></tr><tr><td>AC3, AC4 Labels sind Bezeichner (Tor-1-Nachtrag (privates Repo): „Labels sind Bezeichner, kein Freitext (Security)“)</td><td>1</td><td><code>model-call.metric.test.ts</code> („record: a label is an identifier“, fast-check)</td><td>✓ fehlendes Modul</td></tr><tr><td>AC4 fehlende Session-Id, ungültige Tokens, ungültige Kosten, fehlendes Tokenfeld (Q5, Tor 1 von #26 (privates Repo): „Fehlt eines der fünf Tokenfelder, wird der Datensatz abgewiesen und das Feld genannt (keine stille 0).“)</td><td>1</td><td><code>model-call.test.ts</code> („record: a missing Session id, a bad token count or a bad cost is refused (AC4)“)</td><td>✓ fehlendes Modul</td></tr><tr><td>AC4 fehlende Pflichtfelder <code>costUsd</code>, <code>durationMs</code>, Labels</td><td>1</td><td><code>model-call.metric.test.ts</code> („record: a missing mandatory field is refused (AC4)“)</td><td>✓ fehlendes Modul</td></tr><tr><td>Logger-Ränder (Tor 1 von #25 (privates Repo), Entscheidung 4: „Logger-Randfälle (… <code>durationMs</code> ganzzahlig, <code>costUsd</code> ≥ 0) werden in T1b (#26) getestet.“): <code>durationMs</code> ganzzahlig</td><td>1</td><td><code>packages/service-kit/src/logger.edge.test.ts</code> („createLogger: amounts &gt; refuses durationMs as a non-integer, names it and writes nothing“)</td><td>✓ 1 rot, 11 grün (die 11 hält der T1-Logger schon)</td></tr></tbody></table></div>
+<p>124 Fälle auf Stufe 1 (49 + 12 + 63); keine Stufe 2a, 3 oder 4, das Ticket bringt keine Route, keinen Vertrag und kein Dienstverhalten. Rotläufe: <code>model-call.test.ts</code> und <code>logger.edge.test.ts</code> auf <code>678a0b8</code> aufgenommen (sha256 im Manifest), <code>model-call.metric.test.ts</code> vom Testdesigner auf task/26-1 (<code>32866623</code>, <code>model-call.ts</code> beiseitegelegt) geprüft; alle drei werden auf <code>main</code> nach #25 (T1, Walking skeleton) neu aufgenommen (Richtlinie F1 Option b, Tor 1 von #25 (privates Repo): „Rot vor Grün (F1, Option b): Für T1 einmalig manuell belegt; der CI-Job wird für den ersten PR von T1 ausgesetzt.“).</p>
+</details>
+<p><em>[Abschnitte entfernt: Arbeitsdetails, Code-Rundgang]</em></p>
+</article>
+<div class="pager"><a href="131-detection-image-behind-the-caddy-edge-stage-3-vi.html">← #131 feat(platform): detection image behind the Caddy …</a><a href="136-segment-contract-schemaversion-1-in-zod-with-a-g.html">#136 feat(contracts): segment contract, schemaVersion … →</a></div>
+<footer>Geschrieben von der Hauptsession des Agenten (Claude Code) für den Owner, Marco Minervini. <a href="index.html">Übersicht aller Pull Requests</a>.</footer>
+</div>
+</body>
+</html>

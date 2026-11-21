@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Review-Leitfaden zu Pull Request #155 des privaten Projekts live-factchecker-v2.">
+<title>PR #155 · feat(detection): plan Ticks per Turn, skip a non-final Tick…</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#f4f6f7; --fg:#1d3d5c; --muted:#4d6479; --panel:#ffffff; --line:#c7cfd6; --soft:#e8edf0;
+  --ok2:#0e7876; --warn:#a8580f; --ok:#2b7a3b; --bad:#b4271f; --rec:#e3f1ef; --link:#0b5f8a;
+  --font-display:'Archivo',system-ui,sans-serif;
+  --font-body:'Atkinson Hyperlegible',system-ui,sans-serif;
+  --font-mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#12171b; --fg:#e4e8eb; --muted:#a6b1bb; --panel:#1a2026; --line:#3a444d; --soft:#232b32;
+    --ok2:#4fc3c0; --warn:#e5a35b; --ok:#72cf80; --bad:#f08a81; --rec:#16302e; --link:#7cc4ec; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#12171b; --fg:#e4e8eb; --muted:#a6b1bb; --panel:#1a2026; --line:#3a444d; --soft:#232b32;
+  --ok2:#4fc3c0; --warn:#e5a35b; --ok:#72cf80; --bad:#f08a81; --rec:#16302e; --link:#7cc4ec; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--fg);font-family:var(--font-body);font-size:16px;line-height:1.55;margin:0;overflow-wrap:break-word}
+.wrap{max-width:900px;margin:0 auto;padding:20px 16px 64px}
+a{color:var(--link)}
+a:focus-visible{outline:2px solid var(--ok2);outline-offset:2px}
+.top{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;font-family:var(--font-mono);font-size:12px;margin-bottom:18px}
+.top a{text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:4px 12px;color:var(--muted);display:inline-block}
+.top a:hover{color:var(--fg);border-color:var(--fg)}
+.top nav{display:flex;gap:8px;flex-wrap:wrap}
+.eyebrow{font-family:var(--font-mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+h1{font-family:var(--font-display);font-weight:700;font-size:clamp(24px,5vw,36px);line-height:1.15;margin:6px 0 12px;text-wrap:balance}
+h2{font-family:var(--font-display);font-weight:600;font-size:22px;margin:36px 0 10px;text-wrap:balance;border-bottom:1px solid var(--line);padding-bottom:6px}
+h3{font-family:var(--font-display);font-weight:600;font-size:18px;margin:26px 0 8px}
+h4,h5,h6{font-family:var(--font-display);font-weight:600;font-size:16px;margin:20px 0 6px}
+p{margin:0 0 12px}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}
+.tag{display:inline-block;font-family:var(--font-mono);font-size:12px;padding:2px 9px;border-radius:999px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.tag.ok{color:var(--ok);border-color:var(--ok)} .tag.bad{color:var(--bad);border-color:var(--bad)} .tag.warn{color:var(--warn);border-color:var(--warn)}
+.tag .add{color:var(--ok)} .tag .del{color:var(--bad)}
+.note{font-size:14px;color:var(--muted);background:var(--panel);border:1px dashed var(--line);border-radius:8px;padding:10px 14px;margin:14px 0 24px}
+.title-en{font-family:var(--font-mono);font-size:13px;color:var(--muted);margin:0 0 8px;overflow-wrap:anywhere}
+article{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px 16px}
+@media (min-width:640px){article{padding:24px 28px}}
+article > :first-child{margin-top:0}
+code{font-family:var(--font-mono);font-size:.86em;background:var(--soft);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.sketch{margin:12px 0 16px;overflow-x:auto;background:var(--soft);border:1px solid var(--line);border-radius:8px}
+.sketch pre{margin:0;padding:12px 14px;font-family:var(--font-mono);font-size:12.5px;line-height:1.45;white-space:pre}
+.sketch code{background:none;padding:0;font-size:inherit;overflow-wrap:normal}
+blockquote{margin:0 0 16px;padding:10px 14px;border-left:4px solid var(--ok2);background:var(--rec);border-radius:0 8px 8px 0}
+blockquote p:last-child{margin-bottom:0}
+ul,ol{padding-left:22px;margin:0 0 12px}
+li{margin:4px 0}
+li > ul, li > ol{margin:4px 0 4px}
+li.task{list-style:none;margin-left:-20px}
+li.task input{margin:0 6px 0 0;vertical-align:-1px;accent-color:var(--ok2)}
+.tbl{overflow-x:auto;margin:12px 0 16px;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+th{font-family:var(--font-display);font-weight:600;font-size:12.5px;letter-spacing:.03em;text-transform:uppercase;color:var(--muted);background:var(--soft)}
+td{min-width:7ch}
+details{border:1px solid var(--line);border-radius:8px;padding:0 14px;margin:14px 0;background:var(--bg)}
+details[open]{padding-bottom:6px}
+summary{cursor:pointer;padding:10px 0;font-family:var(--font-display);font-weight:600}
+summary b{font-weight:700}
+summary code{font-weight:400}
+hr{border:0;border-top:1px solid var(--line);margin:24px 0}
+em{color:var(--muted)}
+footer{margin-top:28px;font-size:14px;color:var(--muted)}
+.pager{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:24px;font-family:var(--font-mono);font-size:13px}
+.pager a{text-decoration:none;border:1px solid var(--line);border-radius:8px;padding:8px 12px;max-width:100%;color:var(--fg);background:var(--panel)}
+.pager a:hover{border-color:var(--fg)}
+/* index */
+.lead{font-size:17px;max-width:70ch}
+.en{font-size:15px;color:var(--muted);border-left:3px solid var(--ok2);padding:2px 0 2px 12px;margin:10px 0 18px;max-width:72ch}
+.stats{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 20px}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.filters button{font:inherit;font-family:var(--font-mono);font-size:12px;border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:999px;padding:6px 12px;cursor:pointer;min-height:32px}
+.filters button[aria-pressed="true"]{color:var(--fg);border-color:var(--fg)}
+ol.prs{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+ol.prs li{margin:0}
+ol.prs a.card{display:block;text-decoration:none;color:inherit;background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--ok2);border-radius:8px;padding:12px 14px}
+ol.prs a.card:hover,ol.prs a.card:focus-visible{border-color:var(--fg);outline:none}
+ol.prs li[data-state="CLOSED"] a.card{border-left-color:var(--bad)}
+ol.prs li[data-state="OPEN"] a.card{border-left-color:var(--warn)}
+.card .n{font-family:var(--font-mono);font-size:12px;color:var(--muted)}
+.card .t{font-family:var(--font-display);font-weight:600;font-size:16px;line-height:1.3;margin:2px 0 6px;overflow-wrap:anywhere}
+.card .meta{margin:0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="top"><a href="index.html">← Alle Pull Requests</a><nav>
+<a href="154-build-turns-from-final-segments-with-end-reasons.html" title="feat(detection): build Turns from final Segments, with end reasons and knowable end times">← #154</a>
+<a href="157-quote-every-reference-in-open-pr-and-cut-tickets.html" title="docs(process): quote every reference in open-pr and cut-tickets">#157 →</a>
+<a href="155-plan-ticks-per-turn-skip-a-non-final-tick-while.md">Markdown</a></nav></div>
+<header>
+<div class="eyebrow">Pull Request #155 · live-factchecker-v2 (privat)</div>
+<h1>feat(detection): plan Ticks per Turn, skip a non-final Tick while its extractor call runs</h1>
+<div class="meta"><span class="tag ok">Gemergt</span><span class="tag">gemergt am 5. November 2026</span><span class="tag"><span class="add">+2.046</span> / <span class="del">−15</span></span><span class="tag">14 Dateien</span><span class="tag">task/28-2</span></div>
+<p class="note">Beschreibung eines Pull Requests aus dem privaten Projekt, veröffentlicht mit Schwärzungen: Code-Auszüge, Befehle, interne Arbeitsnotizen, Golden-Set-Inhalte und Links ins private Repository sind entfernt und als <em>[…entfernt]</em> markiert. Verweise wie #27 meinen Issues und Pull Requests des privaten Repositorys.</p>
+</header>
+<article>
+<blockquote><p><strong>Gestapelt:</strong> Dieser PR hat bis zum Merge von #28 Task 1 die Basis <code>task/28-1</code>; der Diff zeigt nur Task 2. Nach dem Merge von Task 1 wechselt die Basis auf <code>main</code>.</p></blockquote>
+<blockquote><p><strong>Merge-Gefahr:</strong> Risiko <strong>mittel</strong> · <strong>revertibel</strong> (zweiseitig, solange #29 nicht gemergt ist: kein Vertrag, kein Schema, keine Daten, kein nach außen sichtbares Verhalten; Tick-Plan und Scheduler sind nirgends verdrahtet) · Wirkradius: <strong>dienstübergreifend</strong> (das Logfeld <code>turnId</code> erweitert die geschlossene Feldliste jedes Dienstes in <code>packages/service-kit/src/logger.ts</code>, als Art <code>label</code>; die Feldliste ist die Schranke aus ADR 0009, Nachtrag 2026-10-27: „schreibt das Log nur Kennungen, die Grundkategorie und den Ausgang, nie Wortlaut, Behauptungssatz oder Namen“; <code>modelRole</code> kommt mit #135 („model call record with one log line, one metric and the Session counter“) aus #26 („T1b: Operations minimum“) und wird hier nur benutzt; die Logik liegt in zwei Modulen in <code>services/detection/src/turns/</code>. Einstufung am 2026-10-30 vom Gesamtreview angehoben, vorher niedrig/örtlich) · Nutzen: <strong>hoch</strong> (T4 #29 „Claim Extractor stage 1“ und T6 #32 „Topic Extractor: tag list per Session, call per Tick, Topic event“ implementieren den Extractor-Port und bauen auf den Ticks auf; T8 #34 „Measurement path“ liest die Zähler als <code>skipped_ticks</code>)<br>
+<strong>Empfohlene Review-Tiefe:</strong> <code>tick-scheduler.ts</code> Zeile für Zeile, sonst gezielt die genannten Stellen</p></blockquote>
+<p><strong>Ticket:</strong> #28 („T3: Turn building and Tick plan“) · <strong>Task:</strong> 2 von 3 · <strong>Urteile:</strong> entfällt. #28 hat auf diesem Branch keinen Abnahmefall: <code>tests/acceptance/features/</code> enthält nur <code>25</code> und <code>27</code>, der Fall <code>tests/acceptance/features/28/turn-building.feature</code> kommt mit Task 3; also kein Abnahmelauf und kein Richter. Dein Beleg für T3 ist nach AC18 („The owner's evidence for T3 at gate 2 is the stage-2a run (Turns, Ticks and skip counters on the Golden Set window) quoted in the PR“) der Stufe-2a-Lauf von Task 3.</p>
+<h3>Für Marco: Review-Leitfaden</h3>
+<p><strong>Was und warum</strong> Aus den Turn-Events von Task 1 macht <code>createTickPlan</code> die Ticks: einen, sobald die summierte Sprechzeit eines Turns das nächste Vielfache von 5 s erreicht, nie vor der spätesten Zeit, die die Turn-Events bisher gezeigt haben, und genau eine Abschlussanalyse je Turn zu <code>endKnownAt</code> (Port von <code>tick_plan</code>, AC8 bis AC10). <code>createTickScheduler</code> schickt jeden Tick an Claim Extractor und Topic Extractor, je Extraktor und Turn als eigene Spur mit höchstens einem Aufruf in Flug: Ein nicht-finaler Tick während eines Aufrufs startet nichts, wird gezählt und als <code>tick.skipped</code> geloggt, der nächste Aufruf bringt alle noch nicht gesendeten Segmente, und die Abschlussanalyse wird nie übersprungen (Port von <code>on_tick</code>, <code>on_return</code> und dem <code>sent</code>-Cursor, AC11 bis AC15, AC17). Ein fehlgeschlagener Aufruf ist ein verlorener Tick, der die Spur nicht vergiftet; ein Programmierfehler eines Extraktors kommt nach deiner Entscheidung vom 2026-11-03 als Ablehnung von <code>tick()</code> zurück, sobald alle Spuren des Ticks fertig sind.</p>
+<p><em>[Code-Auszug entfernt]</em></p>
+<p><em>[Abschnitt entfernt: Code-Rundgang]</em></p>
+<p><strong>Deine Entscheidungen:</strong></p>
+<ul><li class="task"><input type="checkbox" disabled checked> <strong>Art <code>label</code> für die Logfelder</strong> Empfehlung: ja.</li><li class="task"><input type="checkbox" disabled checked> <strong>Ein neues Logfeld <code>turnId</code></strong></li><li class="task"><input type="checkbox" disabled checked> [Sicherheitsdetail entfernt]</li><li class="task"><input type="checkbox" disabled checked> <strong>2. Implementer-Tests neben den eingefrorenen?</strong> Empfehlung: für diesen PR annehmen und die Regel in der Retro klären.</li></ul>
+<p><strong>Abweichungen vom Ticket:</strong></p>
+<ul><li>Ein neues Logfeld <code>turnId</code>, obwohl das Ticket „no new fields“ sagt (Tor 1, 2026-10-29, oben zitiert).</li><li>Ein zweiter neuer Eventname <code>extractor.failed</code> neben <code>tick.skipped</code>, mit denselben drei Feldern, für den verlorenen Tick aus <code>erkennung-modellrollen.md</code> 4.2 (Review-Befund R1 „ein ablehnender Extraktor vergiftete die Spur“, A1, S1 „Spur vergiftet, Fehlertext bis stderr“); das Ticket nennt nur <code>tick.skipped</code>.</li><li><code>tick()</code> lehnt bei einem Programmierfehler eines Extraktors ab (Nachtrag-Entscheidung 3); das Ticket kennt keinen Fehlerweg.</li><li>Tick-Zeit: ein nicht-finaler Tick fällt nie vor die späteste bisher gezeigte Zeit (F2); bei einem freigegebenen Lauf ist das die Freigabe (15), AC8 wörtlich und der Harness sagen das <code>finalizedAt</code> des Segments (10). Die nicht-finalen Ticks eines Einwurfs fallen mit seiner Abschlussanalyse. Für T8/T9 benannt.</li><li>Reihenfolge: AC14 wird vor „busy“ geprüft, der Harness prüft „busy“ zuerst; mit Ticks aus dem Tick-Plan kein Unterschied (Manifest <code>taskNotes.2.why</code>).</li><li>Zeiten: Die Abschlussanalyse eines Einwurfs fällt auf die Rückkehr des ersten Sprechers (Tor 1, 2026-10-29: „15 vs harness audio mode 10: named deviation for T8/T9“), aus Task 1 geerbt.</li><li>274 Produktionszeilen statt „About 140 production lines“ (<code>tick-scheduler.ts</code> 172, <code>tick-plan.ts</code> 90, <code>logger.ts</code> 12); Rethrow und Freigabezeit brachten 50 dazu.</li><li>Merge-Gefahr höher als im Ticket („Risk: low“, „Blast radius: local“): mittel und dienstübergreifend, weil <code>turnId</code> die geschlossene Logfeldliste jedes Dienstes erweitert (Gesamtreview, 2026-10-30).</li><li>Gestapelter PR: <code>docs/process/pr-format.md</code> sagt „No stacked PRs: the next task waits for the merge“; dieser PR öffnet mit Basis <code>task/28-1</code>, damit beide Tasks in derselben Owner-Stunde lesbar sind. Er wird erst nach Task 1 gemergt.</li><li>Rebase-Konflikte (2026-11-03, [Code-Auszug entfernt] auf <code>push/28-1</code> nach dem Rebase auf main mit #135 und #141): <code>packages/service-kit/src/logger.ts</code> (<code>turnId</code> jetzt Art <code>label</code> wie <code>segmentId</code>, <code>modelRole</code> ist das Feld aus #26 und kommt nicht mehr von #28, <code>durationMs</code> bleibt <code>count</code>) und <code>.claude/rules/platform.md</code> (die Feldliste aus #26 bekommt <code>turnId</code>). Der Text von <code>c95c1faa</code> nennt noch <code>modelRole</code> („logger.ts head comment names the owner decision of 2026-10-29 for <code>turnId</code> and <code>modelRole</code>“); sein Diff bringt nur <code>turnId</code>.</li><li>Nachgezogen am 2026-11-03: <code>74e1eff9</code> heißt jetzt „feat(service-kit): log field turnId for tick.skipped (#28 task 2)“; <code>3d864eb4</code> sagt „Owner decisions 3 and F6 of 2026-10-30, approved on 2026-11-03“ und <code>47326220</code> „Owner decision F2 of 2026-10-30, approved on 2026-11-03“ (statt „Pending owner decision … Drop this commit on a ‚no'“); <code>5637b6f8</code> „docs(service-kit): readme names turnId in the closed field set and the labels (#28 task 2)“ wendet den Patch zu Gesamtreview W4/W6 an.</li><li>Pfade über die Liste von Task 2 hinaus: <code>packages/service-kit/src/logger.ts</code>, <code>.claude/rules/platform.md</code> (beide in <code>taskNotes.2</code> vorgesehen), <code>.claude/rules/pipeline.md</code>, <code>services/detection/README.md</code>, <code>packages/service-kit/README.md</code> (<code>5637b6f8</code>).</li><li>Rotläufe: Das Manifest führt die drei ursprünglichen Task-2-Dateien weiter auf der Ersatzbasis <code>48701d40</code>, die drei Nachtragsdateien mit „pending: main session“. Den Beleg im PR liefert der CI-Job „red before green“: er läuft die eingefrorenen Dateien auf main selbst; der Manifest-Eintrag zählt nur für eine Basis ohne <code>pnpm-lock</code>.</li></ul>
+<p><em>[Abschnitt entfernt: Code-Rundgang]</em></p>
+<details><summary><b>Belegt durch</b></summary>
+<div class="tbl"><table><thead><tr><th>Kriterium</th><th>Stufe</th><th>Test</th><th>Rot auf Basis</th></tr></thead><tbody><tr><td>AC8 („a Tick falls due at the <code>finalizedAt</code> of the Segment with which the summed speech time … reaches the next multiple of 5 s; a Segment that crosses several multiples yields one Tick“)</td><td>1</td><td><code>services/detection/src/turns/tick-plan.test.ts</code> („createTickPlan: one Tick per 5 s of speech (AC8)“, 8 <code>it</code>-Aufrufe)</td><td>✓ [Code-Auszug entfernt], 0 Tests</td></tr><tr><td>AC9 („exactly one final analysis per extractor … no length or word filter“)</td><td>1</td><td><code>tick-plan.test.ts</code> („exactly one final analysis per Turn (AC9)“, 6) und <code>tick-scheduler.test.ts</code> („exactly one final analysis per extractor and Turn (AC9)“)</td><td>✓ fehlendes Modul unter Test</td></tr><tr><td>AC10 („each receive every Tick of every Turn as their own trigger“)</td><td>1</td><td><code>tick-scheduler.test.ts</code> („both extractors get every Tick (AC10)“)</td><td>✓ [Code-Auszug entfernt], 0 Tests</td></tr><tr><td>AC11 („starts no call and increments that extractor's skipped-Tick counter … the next call … carries every Segment not yet sent“)</td><td>1</td><td><code>tick-scheduler.test.ts</code> („a Tick during a call of the same extractor for the same Turn is skipped (AC11)“, 3)</td><td>✓ dito</td></tr><tr><td>AC12 („A final analysis … is never skipped and not counted: it starts when that call returns“)</td><td>1</td><td><code>tick-scheduler.test.ts</code> („the final analysis is never skipped (AC12)“, 2)</td><td>✓ dito</td></tr><tr><td>AC13 („never two calls of the same extractor for the same Turn in flight at once; a call that returns at exactly the time a Tick falls due counts as returned“)</td><td>1</td><td><code>tick-scheduler.test.ts</code> („never two calls of one extractor for one Turn at once (AC13, negative)“, 4)</td><td>✓ dito</td></tr><tr><td>AC14 („no Segment beyond those already sent … starts no call and is not counted“)</td><td>1</td><td><code>tick-scheduler.test.ts</code> („a Tick without a new Segment starts nothing (AC14, negative)“, 2)</td><td>✓ dito</td></tr><tr><td>AC15 („every skipped Tick writes one log event <code>tick.skipped</code> with Session id, extractor and Turn id and no Transcript text“)</td><td>1</td><td><code>tick-scheduler.test.ts</code> („skipped Ticks are counted and logged per extractor (AC15)“, 4)</td><td>✓ dito</td></tr><tr><td>AC17 („the Segments sent over all calls are exactly the Turn's Segments, each once and in order“)</td><td>1</td><td><code>tick-scheduler.property.test.ts</code> („Tick plan and skip rule on any seam sequence (AC17)“, 3 Eigenschaften)</td><td>✓ dito (Modul vor fast-check importiert)</td></tr><tr><td>AC9 bis AC15 als Invarianten</td><td>1</td><td><code>tick-scheduler.property.test.ts</code> („the skip rule as invariants (AC9 to AC15)“, 4 Eigenschaften)</td><td>✓ dito</td></tr><tr><td>AC16 („the same input always yields the same Turns, Ticks and counts; shifting all times …“)</td><td>1</td><td><code>tick-scheduler.property.test.ts</code> („Ticks and counts are a function of the input (AC16)“, 2 Eigenschaften)</td><td>✓ dito</td></tr><tr><td>Nachtrag P2 (Turn genau auf einem Vielfachen, dann weiter)</td><td>1</td><td><code>tick-plan.addendum.test.ts</code> (3 Fälle)</td><td>Manifest: „pending: main session“</td></tr><tr><td>Nachtrag S7, P12 mit F1, F2</td><td>1</td><td><code>tick-scheduler.addendum.test.ts</code> (7 Fälle; die zwei F2-Fälle waren laut Nachtrag gegen den Code vor <code>47326220</code> rot)</td><td>dito</td></tr><tr><td>Nachtrag-Entscheidung 3 mit F6, F7, F8</td><td>1</td><td><code>tick-scheduler.rethrow.test.ts</code> (8 Fälle)</td><td>dito; laut Nachtrag vor <code>3d864eb4</code> rot „for missing behaviour“</td></tr></tbody></table></div>
+<p>Stufe 1: <code>tick-plan.test.ts</code> (15 Fälle zur Laufzeit), <code>tick-scheduler.test.ts</code> (17), <code>tick-scheduler.property.test.ts</code> (9), aus dem Nachtrag 3 + 7 + 8; dazu der Implementer-Test <code>tick-scheduler.errors.test.ts</code> (11 Fälle, nicht im Manifest). Keine Stufe 2a bis 4 in Task 2 (2a mit <code>@ac-9</code>, <code>@ac-11</code>, <code>@ac-12</code>, <code>@ac-15</code> und AC18 kommen mit Task 3). Die drei ursprünglichen Dateien sind auf <code>48701d40</code> aus dem richtigen Grund rot (fehlendes Modul unter Test, 0 Tests; <code>tick-plan.ts</code> wird zuerst importiert, also auch auf einer Task-1-Basis richtig), <code>tools/classify_red_reason.py</code> stimmt zu, sha256 normalisiert im Manifest; Neuaufnahme steht aus.</p>
+</details>
+<p><em>[Abschnitte entfernt: Arbeitsdetails, Code-Rundgang]</em></p>
+</article>
+<div class="pager"><a href="154-build-turns-from-final-segments-with-end-reasons.html">← #154 feat(detection): build Turns from final Segments,…</a><a href="157-quote-every-reference-in-open-pr-and-cut-tickets.html">#157 docs(process): quote every reference in open-pr a… →</a></div>
+<footer>Geschrieben von der Hauptsession des Agenten (Claude Code) für den Owner, Marco Minervini. <a href="index.html">Übersicht aller Pull Requests</a>.</footer>
+</div>
+</body>
+</html>

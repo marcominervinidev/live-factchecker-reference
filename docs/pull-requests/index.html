@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Review-Leitfäden aller Pull Requests des privaten Projekts live-factchecker-v2, mit Schwärzungen veröffentlicht.">
+<title>Pull Requests</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#f4f6f7; --fg:#1d3d5c; --muted:#4d6479; --panel:#ffffff; --line:#c7cfd6; --soft:#e8edf0;
+  --ok2:#0e7876; --warn:#a8580f; --ok:#2b7a3b; --bad:#b4271f; --rec:#e3f1ef; --link:#0b5f8a;
+  --font-display:'Archivo',system-ui,sans-serif;
+  --font-body:'Atkinson Hyperlegible',system-ui,sans-serif;
+  --font-mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#12171b; --fg:#e4e8eb; --muted:#a6b1bb; --panel:#1a2026; --line:#3a444d; --soft:#232b32;
+    --ok2:#4fc3c0; --warn:#e5a35b; --ok:#72cf80; --bad:#f08a81; --rec:#16302e; --link:#7cc4ec; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#12171b; --fg:#e4e8eb; --muted:#a6b1bb; --panel:#1a2026; --line:#3a444d; --soft:#232b32;
+  --ok2:#4fc3c0; --warn:#e5a35b; --ok:#72cf80; --bad:#f08a81; --rec:#16302e; --link:#7cc4ec; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--fg);font-family:var(--font-body);font-size:16px;line-height:1.55;margin:0;overflow-wrap:break-word}
+.wrap{max-width:900px;margin:0 auto;padding:20px 16px 64px}
+a{color:var(--link)}
+a:focus-visible{outline:2px solid var(--ok2);outline-offset:2px}
+.top{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;font-family:var(--font-mono);font-size:12px;margin-bottom:18px}
+.top a{text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:4px 12px;color:var(--muted);display:inline-block}
+.top a:hover{color:var(--fg);border-color:var(--fg)}
+.top nav{display:flex;gap:8px;flex-wrap:wrap}
+.eyebrow{font-family:var(--font-mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+h1{font-family:var(--font-display);font-weight:700;font-size:clamp(24px,5vw,36px);line-height:1.15;margin:6px 0 12px;text-wrap:balance}
+h2{font-family:var(--font-display);font-weight:600;font-size:22px;margin:36px 0 10px;text-wrap:balance;border-bottom:1px solid var(--line);padding-bottom:6px}
+h3{font-family:var(--font-display);font-weight:600;font-size:18px;margin:26px 0 8px}
+h4,h5,h6{font-family:var(--font-display);font-weight:600;font-size:16px;margin:20px 0 6px}
+p{margin:0 0 12px}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}
+.tag{display:inline-block;font-family:var(--font-mono);font-size:12px;padding:2px 9px;border-radius:999px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.tag.ok{color:var(--ok);border-color:var(--ok)} .tag.bad{color:var(--bad);border-color:var(--bad)} .tag.warn{color:var(--warn);border-color:var(--warn)}
+.tag .add{color:var(--ok)} .tag .del{color:var(--bad)}
+.note{font-size:14px;color:var(--muted);background:var(--panel);border:1px dashed var(--line);border-radius:8px;padding:10px 14px;margin:14px 0 24px}
+.title-en{font-family:var(--font-mono);font-size:13px;color:var(--muted);margin:0 0 8px;overflow-wrap:anywhere}
+article{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px 16px}
+@media (min-width:640px){article{padding:24px 28px}}
+article > :first-child{margin-top:0}
+code{font-family:var(--font-mono);font-size:.86em;background:var(--soft);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.sketch{margin:12px 0 16px;overflow-x:auto;background:var(--soft);border:1px solid var(--line);border-radius:8px}
+.sketch pre{margin:0;padding:12px 14px;font-family:var(--font-mono);font-size:12.5px;line-height:1.45;white-space:pre}
+.sketch code{background:none;padding:0;font-size:inherit;overflow-wrap:normal}
+blockquote{margin:0 0 16px;padding:10px 14px;border-left:4px solid var(--ok2);background:var(--rec);border-radius:0 8px 8px 0}
+blockquote p:last-child{margin-bottom:0}
+ul,ol{padding-left:22px;margin:0 0 12px}
+li{margin:4px 0}
+li > ul, li > ol{margin:4px 0 4px}
+li.task{list-style:none;margin-left:-20px}
+li.task input{margin:0 6px 0 0;vertical-align:-1px;accent-color:var(--ok2)}
+.tbl{overflow-x:auto;margin:12px 0 16px;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+th{font-family:var(--font-display);font-weight:600;font-size:12.5px;letter-spacing:.03em;text-transform:uppercase;color:var(--muted);background:var(--soft)}
+td{min-width:7ch}
+details{border:1px solid var(--line);border-radius:8px;padding:0 14px;margin:14px 0;background:var(--bg)}
+details[open]{padding-bottom:6px}
+summary{cursor:pointer;padding:10px 0;font-family:var(--font-display);font-weight:600}
+summary b{font-weight:700}
+summary code{font-weight:400}
+hr{border:0;border-top:1px solid var(--line);margin:24px 0}
+em{color:var(--muted)}
+footer{margin-top:28px;font-size:14px;color:var(--muted)}
+.pager{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:24px;font-family:var(--font-mono);font-size:13px}
+.pager a{text-decoration:none;border:1px solid var(--line);border-radius:8px;padding:8px 12px;max-width:100%;color:var(--fg);background:var(--panel)}
+.pager a:hover{border-color:var(--fg)}
+/* index */
+.lead{font-size:17px;max-width:70ch}
+.en{font-size:15px;color:var(--muted);border-left:3px solid var(--ok2);padding:2px 0 2px 12px;margin:10px 0 18px;max-width:72ch}
+.stats{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 20px}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.filters button{font:inherit;font-family:var(--font-mono);font-size:12px;border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:999px;padding:6px 12px;cursor:pointer;min-height:32px}
+.filters button[aria-pressed="true"]{color:var(--fg);border-color:var(--fg)}
+ol.prs{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+ol.prs li{margin:0}
+ol.prs a.card{display:block;text-decoration:none;color:inherit;background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--ok2);border-radius:8px;padding:12px 14px}
+ol.prs a.card:hover,ol.prs a.card:focus-visible{border-color:var(--fg);outline:none}
+ol.prs li[data-state="CLOSED"] a.card{border-left-color:var(--bad)}
+ol.prs li[data-state="OPEN"] a.card{border-left-color:var(--warn)}
+.card .n{font-family:var(--font-mono);font-size:12px;color:var(--muted)}
+.card .t{font-family:var(--font-display);font-weight:600;font-size:16px;line-height:1.3;margin:2px 0 6px;overflow-wrap:anywhere}
+.card .meta{margin:0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<div class="eyebrow">live-factchecker-v2 · Pull Requests</div>
+<h1>Review-Leitfäden aller Pull Requests</h1>
+<p class="en" lang="en">Review guides written by the main agent session for the owner of a private project; published with redactions. Each page is the description of one pull request of the private repository <code>live-factchecker-v2</code>, in German, with code excerpts, internal notes and Golden Set content removed.</p>
+<p class="lead">Zu jedem Pull Request schreibt die Hauptsession des Agenten eine Beschreibung für den Owner: Merge-Gefahr, einen deutschen Review-Leitfaden mit Skizze, die Stellen zum genauen Hinschauen, die offenen Entscheidungen, Belege und Review-Befunde. Hier stehen alle 64 eigenen Pull Requests des privaten Repositorys, auch geschlossene und ungemergte; Dependabot-PRs fehlen.</p>
+<div class="stats"><span class="tag ok">58 gemergt</span><span class="tag bad">5 geschlossen, nicht gemergt</span><span class="tag warn">1 offen</span><span class="tag">Stand 21. November 2026</span></div>
+<p class="note">Beschreibung eines Pull Requests aus dem privaten Projekt, veröffentlicht mit Schwärzungen: Code-Auszüge, Befehle, interne Arbeitsnotizen, Golden-Set-Inhalte und Links ins private Repository sind entfernt und als <em>[…entfernt]</em> markiert. Verweise wie #27 meinen Issues und Pull Requests des privaten Repositorys.</p>
+</header>
+<div class="filters" role="group" aria-label="Nach Status filtern">
+<button type="button" data-f="all" aria-pressed="true">Alle</button><button type="button" data-f="MERGED" aria-pressed="false">Gemergt</button><button type="button" data-f="CLOSED" aria-pressed="false">Geschlossen</button><button type="button" data-f="OPEN" aria-pressed="false">Offen</button>
+</div>
+<ol class="prs">
+<li data-state="MERGED"><a class="card" href="243-wochen-pr-2026-w47-verifier-topic-extractor-clai.html"><div class="n">#243 · gemergt am 21. November 2026</div><div class="t">feat(detection)!: Wochen-PR 2026-W47, Verifier, Topic Extractor, Claim-Extractor-Verdrahtung</div><div class="meta"><span class="tag ok">Gemergt</span><span class="tag"><span class="add">+16.818</span> / <span class="del">−243</span></span></div></a></li>
+<li data-state="MERGED"><a class="card" href="194-wochen-pr-2026-w45-turns-und-ticks-claim-extract.html"><div class="n">#194 · gemergt am 17. November 2026</div><div class="t">feat(detection): Wochen-PR 2026-W45, Turns und Ticks, Claim Extractor Stufe 1, ADR 0013, docker-clean</div><div class="meta"><span class="tag ok">Gemergt</span><span class="tag"><span class="add">+9.916</span> / <span class="del">−20</span></span></div></a></li>
+<li data-state="CLOSED"><a class="card" href="179-claim-event-contract-and-detection-stream-envelo.html"><div class="n">#179 · geschlossen am 16. November 2026</div><div class="t">feat(contracts): claim event contract and detection stream envelope (#29 task 1)</div><div class="meta"><span class="tag bad">Geschlossen, nicht gemergt</span><span class="tag"><span class="add">+1.125</span> / <span class="del">−2</span></span></div></a></li>
+<li data-state="CLOSED"><a class="card" href="178-adr-0013-accounts-tenants-and-quota-55.html"><div class="n">#178 · geschlossen am 16. November 2026</div><div class="t">docs(docs): ADR 0013 accounts, tenants and quota (#55)</div><div class="meta"><span class="tag bad">Geschlossen, nicht gemergt</span><span class="tag"><span class="add">+1.258</span> / <span class="del">−11</span></span></div></a></li>
+<li data-state="MERGED"><a class="card" href="175-align-the-stryker-version-of-lfc-inputs-with-the.html"><div class="n">#175 · gemergt am 5. November 2026</div><div class="t">build(deps): align the Stryker version of @lfc/inputs with the workspace (10.1.1)</div><div class="meta"><span class="tag ok">Gemergt</span><span class="tag"><span class="add">+3</span> / <span class="del">−3</span></span></div></a></li>
+<li data-state="CLOSED"><a class="card" href="163-claim-event-contract-model-adapter-port-and-the.html"><div class="n">#163 · geschlossen am 16. November 2026</div><div class="t">feat(contracts): claim event contract, model adapter port and the claim extractor mock (#29 task 1)</div><div class="meta"><span class="tag bad">Geschlossen, nicht gemergt</span><span class="tag"><span class="add">+3.209</span> / <span class="del">−2</span></span></div></a></li>
+<li data-state="MERGED"><a class="card" href="162-replay-inputs-from-the-reference-transcript-and.html"><div class="n">#162 · gemergt am 5. November 2026</div><div class="t">feat(inputs): replay Inputs from the reference transcript and the STT recording (#27 task 2)</div><div class="meta"><span class="tag ok">Gemergt</span><span class="tag"><span class="add">+1.990</span> / <span class="del">−2</span></span></div></a></li>
+<li data-state="OPEN"><a class="card" href="160-arm-github-auto-merge-for-dependabot-patch-and-m.html"><div class="n">#160 · geöffnet am 5. November 2026</div><div class="t">ci(ci): arm GitHub auto-merge for Dependabot patch and minor bumps</div><div class="meta"><span class="tag warn">Offen</span><span class="tag"><span class="add">+43</span> / <span class="del">−1</span></span></div></a></li>
+<li data-state="MERGED"><a class="card" href="159-the-main-session-merges-prs-of-risk-niedrig-unde.html"><div class="n">#159 · gemergt am 5. November 2026</div><div class="t">docs(process): the main session merges PRs of risk niedrig under five conditions</div><div class="meta"><span class="tag ok">Gemergt</span><span class="tag"><span class="add">+16</span> / <span class="del">−4</span></span></div></a></li>
+<li data-state="MERGED"><a class="card" href="158-traces-follow-the-log-rule-of-adr-0009-privacy-s.html"><div class="n">#158 · gemergt am 5. November 2026</div><div class="t">docs(docs): traces follow the log rule of ADR 0009, privacy spec names traces (#64)</div><div class="meta"><span class="tag ok">Gemergt</span><span class="tag"><span class="add">+7</span> / <span class="del">−3</span></span></div></a></li>
+<li data-state="MERGED"><a class="card" href="157-quote-every-reference-in-open-pr-and-cut-tickets.html"><div class="n">#157 · gemergt am 5. November 2026</div><div class="t">docs(process): quote every reference in open-pr and cut-tickets</div><div class="meta"><span class="tag ok">Gemergt</span><span class="tag"><span class="add">+2</span> / <span class="del">−0</span></span></div></a></li>
+<li data-state="MERGED"><a class="card" href="155-plan-ticks-per-turn-skip-a-non-final-tick-while.html"><div class="n">#155 · gemergt am 5. November 2026</div><div class="t">feat(detection): plan Ticks per Turn, skip a non-final Tick while its extractor call runs</div><div class="meta"><span class="tag ok">Gemergt</span><span class="tag"><span class="add">+2.046</span> / <span class="del">−15</span></span></div></a></li>
+<li data-state="MERGED"><a class="card" href="154-build-turns-from-final-segments-with-end-reasons.html"><div class="n">#154 · gemergt am 5. November 2026</div><div class="t">feat(detection): build Turns from final Segments, with end reasons and knowable end times</div><div class="meta"><span class="tag ok">Gemergt</span><span class="tag"><span class="add">+2.056</span> / <span class="del">−4</span></span></div></a></li>
+<li data-state="MERGED"><a class="card" href="153-retry-and-flaky-list-for-stage-3-owner-stack-tar.html"><div class="n">#153 · gemergt am 5. November 2026</div><div class="t">feat(platform): retry and flaky list for stage 3, owner stack targets and the dev stage</div><div class="meta"><span class="tag ok">Gemergt</span><span class="tag"><span class="add">+810</span> / <span class="del">−20</span></span></div></a></li>
+<li data-state="MERGED"><a class="card" href="152-recompute-measured-runs-with-the-48-matching-no.html"><div class="n">#152 · gemergt am 4. November 2026</div><div class="t">chore(evals): recompute measured runs with the #48 matching, no API cost (#48 task 7)</div><div class="meta"><span class="tag ok">Gemergt</span><span class="tag"><span class="add">+6.115</span> / <span class="del">−11</span></span></div></a></li>
+<li data-state="MERGED"><a class="card" href="150-topic-delta-survives-failed-calls-claim-ids-must.html"><div class="n">#150 · gemergt am 3. November 2026</div><div class="t">fix(evals): topic delta survives failed calls, claim ids must hold the wording (#48 task 4)</div><div class="meta"><span class="tag ok">Gemergt</span><span class="tag"><span class="add">+365</span> / <span class="del">−13</span></span></div></a></li>
+<li data-state="MERGED"><a class="card" href="149-latency-over-retries-and-failed-calls-http-attem.html"><div class="n">#149 · gemergt am 3. November 2026</div><div class="t">fix(evals): latency over retries and failed calls, http_attempts in the run file (#48 task 1)</div><div class="meta"><span class="tag ok">Gemergt</span><span class="tag"><span class="add">+358</span> / <span class="del">−24</span></span></div></a></li>
+<li data-state="MERGED"><a class="card" href="148-repetitions-recording-names-and-extends-cycles-e.html"><div class="n">#148 · gemergt am 3. November 2026</div><div class="t">fix(evals): repetitions, recording names and extends cycles end with exit 2 (#48 task 6)</div><div class="meta"><span class="tag ok">Gemergt</span><span class="tag"><span class="add">+319</span> / <span class="del">−6</span></span></div></a></li>
+<li data-state="MERGED"><a class="card" href="147-rejudge-carries-the-speaker-mapper-costs-48-task.html"><div class="n">#147 · gemergt am 3. November 2026</div><div class="t">fix(evals): rejudge carries the speaker mapper costs (#48 task 5)</div><div class="meta"><span class="tag ok">Gemergt</span><span class="tag"><span class="add">+291</span> / <span class="del">−2</span></span></div></a></li>
+<li data-state="MERGED"><a class="card" href="146-maximum-bipartite-matching-per-counting-rule-48.html"><div class="n">#146 · gemergt am 3. November 2026</div><div class="t">fix(evals): maximum bipartite matching per counting rule (#48 task 3)</div><div class="meta"><span class="tag ok">Gemergt</span><span class="tag"><span class="add">+214</span> / <span class="del">−19</span></span></div></a></li>
+<li data-state="MERGED"><a class="card" href="145-corpus-version-sha256v2-covers-every-result-rele.html"><div class="n">#145 · gemergt am 3. November 2026</div><div class="t">fix(evals): corpus version sha256v2 covers every result-relevant input (#48 task 2)</div><div class="meta"><span class="tag ok">Gemergt</span><span class="tag"><span class="add">+173</span> / <span class="del">−6</span></span></div></a></li>
+<li data-state="MERGED"><a class="card" href="143-research-finding-on-llm-tracing-with-phoenix-ope.html"><div class="n">#143 · gemergt am 3. November 2026</div><div class="t">docs(docs): research finding on LLM tracing with Phoenix, OpenTelemetry and OpenInference (#64)</div><div class="meta"><span class="tag ok">Gemergt</span><span class="tag"><span class="add">+260</span> / <span class="del">−0</span></span></div></a></li>
+<li data-state="MERGED"><a class="card" href="142-dependabot-leaves-the-majors-of-typescript-and-t.html"><div class="n">#142 · gemergt am 3. November 2026</div><div class="t">ci(ci): dependabot leaves the majors of typescript and @types/node to their own PR</div><div class="meta"><span class="tag ok">Gemergt</span><span class="tag"><span class="add">+7</span> / <span class="del">−0</span></span></div></a></li>
+<li data-state="MERGED"><a class="card" href="141-accept-segments-into-sessions-held-in-the-no-dis.html"><div class="n">#141 · gemergt am 3. November 2026</div><div class="t">feat(detection): accept Segments into Sessions held in the no-disk Redis for 15 minutes</div><div class="meta"><span class="tag ok">Gemergt</span><span class="tag"><span class="add">+2.947</span> / <span class="del">−51</span></span></div></a></li>
+<li data-state="MERGED"><a class="card" href="140-daily-owner-hour-45-minutes-review-and-merge-15.html"><div class="n">#140 · gemergt am 3. November 2026</div><div class="t">docs(process): daily owner hour, 45 minutes review and merge, 15 minutes wayfinder</div><div class="meta"><span class="tag ok">Gemergt</span><span class="tag"><span class="add">+9</span> / <span class="del">−1</span></span></div></a></li>
+<li data-state="MERGED"><a class="card" href="138-references-are-quoted-next-to-their-number-never.html"><div class="n">#138 · gemergt am 3. November 2026</div><div class="t">docs(process): references are quoted next to their number, never bare</div><div class="meta"><span class="tag ok">Gemergt</span><span class="tag"><span class="add">+13</span> / <span class="del">−1</span></span></div></a></li>
+<li data-state="MERGED"><a class="card" href="137-cancel-superseded-runs-docs-only-skips-toolbox-c.html"><div class="n">#137 · gemergt am 3. November 2026</div><div class="t">ci(ci): cancel superseded runs, docs-only skips, toolbox cache, quiet nights, make ci-local</div><div class="meta"><span class="tag ok">Gemergt</span><span class="tag"><span class="add">+1.027</span> / <span class="del">−50</span></span></div></a></li>
+<li data-state="MERGED"><a class="card" href="136-segment-contract-schemaversion-1-in-zod-with-a-g.html"><div class="n">#136 · gemergt am 3. November 2026</div><div class="t">feat(contracts): segment contract, schemaVersion 1, in Zod with a generated JSON Schema</div><div class="meta"><span class="tag ok">Gemergt</span><span class="tag"><span class="add">+1.595</span> / <span class="del">−13</span></span></div></a></li>
+<li data-state="MERGED"><a class="card" href="135-model-call-record-with-one-log-line-one-metric-a.html"><div class="n">#135 · gemergt am 3. November 2026</div><div class="t">feat(service-kit): model call record with one log line, one metric and the Session counter</div><div class="meta"><span class="tag ok">Gemergt</span><span class="tag"><span class="add">+1.902</span> / <span class="del">−26</span></span></div></a></li>
+<li data-state="MERGED"><a class="card" href="131-detection-image-behind-the-caddy-edge-stage-3-vi.html"><div class="n">#131 · gemergt am 2. November 2026</div><div class="t">feat(platform): detection image behind the Caddy edge, stage 3 via edge, acceptance runner</div><div class="meta"><span class="tag ok">Gemergt</span><span class="tag"><span class="add">+2.177</span> / <span class="del">−36</span></span></div></a></li>
+<li data-state="MERGED"><a class="card" href="130-add-npm-ecosystem-to-dependabot-for-the-pnpm-wor.html"><div class="n">#130 · gemergt am 2. November 2026</div><div class="t">ci(ci): add npm ecosystem to dependabot for the pnpm workspace</div><div class="meta"><span class="tag ok">Gemergt</span><span class="tag"><span class="add">+14</span> / <span class="del">−2</span></span></div></a></li>
+<li data-state="MERGED"><a class="card" href="069-eval-report-check-accepts-the-measured-commit-pr.html"><div class="n">#69 · gemergt am 1. November 2026</div><div class="t">fix(ci): eval report check accepts the measured commit, PR size skips the eval harness</div><div class="meta"><span class="tag ok">Gemergt</span><span class="tag"><span class="add">+44</span> / <span class="del">−13</span></span></div></a></li>
+<li data-state="MERGED"><a class="card" href="067-audio-mode-with-speaker-mapper-and-adr-0009-coun.html"><div class="n">#67 · gemergt am 1. November 2026</div><div class="t">feat(evals): audio mode with speaker mapper and ADR 0009 counterfactual (plan #73)</div><div class="meta"><span class="tag ok">Gemergt</span><span class="tag"><span class="add">+20.152</span> / <span class="del">−262</span></span></div></a></li>
+<li data-state="MERGED"><a class="card" href="053-wayfinder-maps-move-in-planning-repo-references.html"><div class="n">#53 · gemergt am 2. November 2026</div><div class="t">docs(process): Wayfinder maps move in, planning-repo references relinked</div><div class="meta"><span class="tag ok">Gemergt</span><span class="tag"><span class="add">+74</span> / <span class="del">−44</span></span></div></a></li>
+<li data-state="MERGED"><a class="card" href="052-hold-unattributed-labels-with-a-user-prompt-audi.html"><div class="n">#52 · gemergt am 28. Oktober 2026</div><div class="t">docs(docs): hold unattributed labels with a user prompt, audio mode thresholds unchanged (plan #73)</div><div class="meta"><span class="tag ok">Gemergt</span><span class="tag"><span class="add">+217</span> / <span class="del">−11</span></span></div></a></li>
+<li data-state="MERGED"><a class="card" href="051-contract-violations-of-the-claim-extractor-count.html"><div class="n">#51 · gemergt am 28. Oktober 2026</div><div class="t">docs(docs): contract violations of the claim extractor count per claim, not per response (plan #73)</div><div class="meta"><span class="tag ok">Gemergt</span><span class="tag"><span class="add">+10</span> / <span class="del">−2</span></span></div></a></li>
+<li data-state="MERGED"><a class="card" href="050-skill-feedback-turns-an-owner-correction-into-a.html"><div class="n">#50 · gemergt am 28. Oktober 2026</div><div class="t">feat(process): skill feedback turns an owner correction into a lesson and a proposed rule</div><div class="meta"><span class="tag ok">Gemergt</span><span class="tag"><span class="add">+27</span> / <span class="del">−0</span></span></div></a></li>
+<li data-state="MERGED"><a class="card" href="049-test-designer-inventories-and-reuses-existing-st.html"><div class="n">#49 · gemergt am 28. Oktober 2026</div><div class="t">docs(process): test designer inventories and reuses existing steps, critic checks step reuse</div><div class="meta"><span class="tag ok">Gemergt</span><span class="tag"><span class="add">+19</span> / <span class="del">−7</span></span></div></a></li>
+<li data-state="MERGED"><a class="card" href="047-pr-size-skips-the-files-that-frozen-test-manifes.html"><div class="n">#47 · gemergt am 28. Oktober 2026</div><div class="t">fix(process): PR size skips the files that frozen-test manifests list</div><div class="meta"><span class="tag ok">Gemergt</span><span class="tag"><span class="add">+32</span> / <span class="del">−5</span></span></div></a></li>
+<li data-state="MERGED"><a class="card" href="046-nightly-mutation-job-takes-the-last-green-nightl.html"><div class="n">#46 · gemergt am 28. Oktober 2026</div><div class="t">fix(ci): nightly mutation job takes the last green nightly of its own branch only</div><div class="meta"><span class="tag ok">Gemergt</span><span class="tag"><span class="add">+4</span> / <span class="del">−1</span></span></div></a></li>
+<li data-state="MERGED"><a class="card" href="045-json-logging-config-health-and-lifecycle-detecti.html"><div class="n">#45 · gemergt am 28. Oktober 2026</div><div class="t">feat(service-kit): JSON logging, config, health and lifecycle; detection service (T1 task 2)</div><div class="meta"><span class="tag ok">Gemergt</span><span class="tag"><span class="add">+3.570</span> / <span class="del">−55</span></span></div></a></li>
+<li data-state="MERGED"><a class="card" href="043-red-before-green-for-tasks-python-tests-and-the.html"><div class="n">#43 · gemergt am 28. Oktober 2026</div><div class="t">fix(process): red before green for tasks, Python tests and the bootstrap base (#42)</div><div class="meta"><span class="tag ok">Gemergt</span><span class="tag"><span class="add">+1.377</span> / <span class="del">−55</span></span></div></a></li>
+<li data-state="MERGED"><a class="card" href="040-first-workspace-toolbox-redis-and-ci-wiring-t1-t.html"><div class="n">#40 · gemergt am 28. Oktober 2026</div><div class="t">build(platform): first workspace, toolbox, Redis and CI wiring (T1 task 1)</div><div class="meta"><span class="tag ok">Gemergt</span><span class="tag"><span class="add">+4.457</span> / <span class="del">−0</span></span></div></a></li>
+<li data-state="MERGED"><a class="card" href="039-gitleaks-allowlist-for-the-dummy-redis-passwords.html"><div class="n">#39 · gemergt am 27. Oktober 2026</div><div class="t">ci(ci): gitleaks allowlist for the dummy Redis passwords in the frozen tests of #25</div><div class="meta"><span class="tag ok">Gemergt</span><span class="tag"><span class="add">+6</span> / <span class="del">−0</span></span></div></a></li>
+<li data-state="MERGED"><a class="card" href="038-stop-tests-checks-frozen-files-by-content-not-by.html"><div class="n">#38 · gemergt am 27. Oktober 2026</div><div class="t">fix(process): stop-tests checks frozen files by content, not by the diff to main</div><div class="meta"><span class="tag ok">Gemergt</span><span class="tag"><span class="add">+41</span> / <span class="del">−14</span></span></div></a></li>
+<li data-state="MERGED"><a class="card" href="037-glossary-term-edge-for-the-stack-s-public-entry.html"><div class="n">#37 · gemergt am 27. Oktober 2026</div><div class="t">docs(docs): glossary term Edge for the stack&#x27;s public entry (gate 1 of #25)</div><div class="meta"><span class="tag ok">Gemergt</span><span class="tag"><span class="add">+4</span> / <span class="del">−0</span></span></div></a></li>
+<li data-state="MERGED"><a class="card" href="023-owner-answers-to-the-increment-1-drafts-log-with.html"><div class="n">#23 · gemergt am 27. Oktober 2026</div><div class="t">docs(docs): owner answers to the increment 1 drafts (log without text, replay clock, 2a in services)</div><div class="meta"><span class="tag ok">Gemergt</span><span class="tag"><span class="add">+21</span> / <span class="del">−10</span></span></div></a></li>
+<li data-state="CLOSED"><a class="card" href="022-zurueckhalten-mit-rueckfrage-keine-zuordnung-aus.html"><div class="n">#22 · geschlossen am 28. Oktober 2026</div><div class="t">docs(adr): Zurückhalten mit Rückfrage, keine Zuordnung aus der Sprechreihenfolge, Audiomodus-Schwellen unverändert</div><div class="meta"><span class="tag bad">Geschlossen, nicht gemergt</span><span class="tag"><span class="add">+217</span> / <span class="del">−11</span></span></div></a></li>
+<li data-state="CLOSED"><a class="card" href="021-contract-violations-of-the-claim-extractor-count.html"><div class="n">#21 · geschlossen am 28. Oktober 2026</div><div class="t">docs(adr): contract violations of the claim extractor count per claim, not per response</div><div class="meta"><span class="tag bad">Geschlossen, nicht gemergt</span><span class="tag"><span class="add">+10</span> / <span class="del">−2</span></span></div></a></li>
+<li data-state="MERGED"><a class="card" href="019-increment-1-decisions-e1-e7-and-the-t1-t1b-split.html"><div class="n">#19 · gemergt am 25. Oktober 2026</div><div class="t">docs(docs): increment 1 decisions E1–E7 and the T1/T1b split from the drafts</div><div class="meta"><span class="tag ok">Gemergt</span><span class="tag"><span class="add">+34</span> / <span class="del">−16</span></span></div></a></li>
+<li data-state="MERGED"><a class="card" href="018-verifier-and-v1-models-from-plan-30-anthropic-ap.html"><div class="n">#18 · gemergt am 25. Oktober 2026</div><div class="t">docs(docs): verifier and v1 models from plan #30, Anthropic API in increment 1, increment 1 re-cut</div><div class="meta"><span class="tag ok">Gemergt</span><span class="tag"><span class="add">+63</span> / <span class="del">−25</span></span></div></a></li>
+<li data-state="MERGED"><a class="card" href="017-carry-the-last-two-research-findings-over-from-t.html"><div class="n">#17 · gemergt am 25. Oktober 2026</div><div class="t">docs(docs): carry the last two research findings over from the planning repo</div><div class="meta"><span class="tag ok">Gemergt</span><span class="tag"><span class="add">+733</span> / <span class="del">−0</span></span></div></a></li>
+<li data-state="MERGED"><a class="card" href="016-apply-the-owner-s-work-system-review-of-2026-10.html"><div class="n">#16 · gemergt am 25. Oktober 2026</div><div class="t">chore(process): apply the owner&#x27;s work-system review of 2026-10-25</div><div class="meta"><span class="tag ok">Gemergt</span><span class="tag"><span class="add">+531</span> / <span class="del">−86</span></span></div></a></li>
+<li data-state="MERGED"><a class="card" href="015-blueprint-feedback-loop-stop-tests-hook-diffs-ag.html"><div class="n">#15 · gemergt am 25. Oktober 2026</div><div class="t">docs(process): blueprint feedback loop; stop-tests hook diffs against origin/main</div><div class="meta"><span class="tag ok">Gemergt</span><span class="tag"><span class="add">+16</span> / <span class="del">−6</span></span></div></a></li>
+<li data-state="MERGED"><a class="card" href="014-gitleaks-allowlist-for-the-dummy-deepgram-key-in.html"><div class="n">#14 · gemergt am 25. Oktober 2026</div><div class="t">ci(ci): gitleaks allowlist for the dummy Deepgram key in the STT recorder tests</div><div class="meta"><span class="tag ok">Gemergt</span><span class="tag"><span class="add">+9</span> / <span class="del">−0</span></span></div></a></li>
+<li data-state="MERGED"><a class="card" href="013-bring-the-planning-documents-into-this-repo-plan.html"><div class="n">#13 · gemergt am 25. Oktober 2026</div><div class="t">docs(docs): bring the planning documents into this repo (plan #65)</div><div class="meta"><span class="tag ok">Gemergt</span><span class="tag"><span class="add">+15.419</span> / <span class="del">−252</span></span></div></a></li>
+<li data-state="MERGED"><a class="card" href="012-allow-dependabot-s-bump-as-the-first-subject-wor.html"><div class="n">#12 · gemergt am 25. Oktober 2026</div><div class="t">ci(ci): allow Dependabot&#x27;s Bump as the first subject word</div><div class="meta"><span class="tag ok">Gemergt</span><span class="tag"><span class="add">+2</span> / <span class="del">−0</span></span></div></a></li>
+<li data-state="MERGED"><a class="card" href="010-first-retro-after-three-tickets-and-an-architect.html"><div class="n">#10 · gemergt am 25. Oktober 2026</div><div class="t">docs(process): first retro after three tickets and an architecture review switch</div><div class="meta"><span class="tag ok">Gemergt</span><span class="tag"><span class="add">+30</span> / <span class="del">−5</span></span></div></a></li>
+<li data-state="MERGED"><a class="card" href="009-t1-operations-minimum-and-the-release-paragraph.html"><div class="n">#9 · gemergt am 25. Oktober 2026</div><div class="t">docs(process): T1 operations minimum and the release paragraph</div><div class="meta"><span class="tag ok">Gemergt</span><span class="tag"><span class="add">+31</span> / <span class="del">−7</span></span></div></a></li>
+<li data-state="MERGED"><a class="card" href="008-stale-cross-references-readme-addendum-rule-and.html"><div class="n">#8 · gemergt am 25. Oktober 2026</div><div class="t">docs(process): stale cross-references, README, addendum rule and a plan sync check</div><div class="meta"><span class="tag ok">Gemergt</span><span class="tag"><span class="add">+264</span> / <span class="del">−22</span></span></div></a></li>
+<li data-state="MERGED"><a class="card" href="007-classify-the-red-reason-and-allow-proper-nouns-i.html"><div class="n">#7 · gemergt am 25. Oktober 2026</div><div class="t">fix(ci): classify the red reason and allow proper nouns in commit subjects</div><div class="meta"><span class="tag ok">Gemergt</span><span class="tag"><span class="add">+536</span> / <span class="del">−47</span></span></div></a></li>
+<li data-state="MERGED"><a class="card" href="006-slim-the-pr-pipeline-for-increment-1-and-date-th.html"><div class="n">#6 · gemergt am 25. Oktober 2026</div><div class="t">ci(ci): slim the pr pipeline for increment 1 and date the advisory gates</div><div class="meta"><span class="tag ok">Gemergt</span><span class="tag"><span class="add">+30</span> / <span class="del">−52</span></span></div></a></li>
+<li data-state="MERGED"><a class="card" href="005-dependabot-digest-pins-and-attestations-for-the.html"><div class="n">#5 · gemergt am 25. Oktober 2026</div><div class="t">build(deps): dependabot, digest pins and attestations for the pipeline</div><div class="meta"><span class="tag ok">Gemergt</span><span class="tag"><span class="add">+44</span> / <span class="del">−4</span></span></div></a></li>
+<li data-state="MERGED"><a class="card" href="001-ticket-levels-template-cut-tickets-skill-state-l.html"><div class="n">#1 · gemergt am 22. Oktober 2026</div><div class="t">docs(process): ticket levels, template, cut-tickets skill, state labe…</div><div class="meta"><span class="tag ok">Gemergt</span><span class="tag"><span class="add">+590</span> / <span class="del">−12</span></span></div></a></li>
+</ol>
+<footer>Neueste zuerst. Jede Seite gibt es auch als Markdown (<a href="README.md">Markdown-Übersicht</a>).</footer>
+<script>
+(function(){var bs=document.querySelectorAll('.filters button'),ls=document.querySelectorAll('ol.prs li');
+bs.forEach(function(b){b.addEventListener('click',function(){var f=b.getAttribute('data-f');
+bs.forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false')});
+ls.forEach(function(l){l.hidden=!(f==='all'||l.getAttribute('data-state')===f)})})})})();
+</script>
+</div>
+</body>
+</html>
